@@ -107,3 +107,17 @@
 ## Review gate
 
 No persistence implementation or migration should begin until the proposed schema and the open business rules above have been reviewed. This proposal is deliberately narrower than the eventual bookstore domain.
+
+## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
+
+These are public list-price examples, not provider selections or total application hosting estimates. Prices, quotas, regions, and features can change; re-check the provider's current terms before provisioning.
+
+| Service | Public entry-level example | Operational implications |
+|---|---|---|
+| Neon | Free: $0/month, 100 compute-unit hours/project, 1 GB storage/project, 5 GB public transfer, scale-to-zero after 5 minutes, and 6-hour instant-restore history. Launch is usage-based: $0.106/CU-hour and $0.35/GB-month storage in the published plan table. | Attractive low-cost development option; scale-to-zero introduces cold-start latency, free limits and short recovery history are not a production SLA. Paid Launch adds a 7-day history window. See [Neon plans](https://neon.com/docs/introduction/plans). |
+| Supabase | Free: $0/month with 500 MB database per project, no automatic backups, and projects pause after one week of inactivity. Pro is listed at $25/month and includes daily backups; PITR is an additional paid option. | Convenient integrated platform, but free-tier backup/pause limits are unsuitable for production data. See [Supabase pricing](https://supabase.com/pricing) and [free-plan backup policy](https://supabase.com/kb/faqs/platform/free-plan-backups). |
+| Render Postgres | Public pricing lists a $6/month small paid instance (256 MB RAM) and larger tiers; paid databases support PITR, with a 3-day recovery window on Hobby workspaces and 7 days on Pro or higher. | Simple app/database co-location option, but the cheapest tier is constrained and workspace plan affects recovery retention. See [Render pricing](https://render.com/pricing) and [backup/recovery docs](https://render.com/docs/postgresql-backups). |
+
+Operational cost must include database compute/storage/egress, application hosting, connection pooling, backups/PITR, monitoring/log retention, support/SLA, and operator time. Free tiers are appropriate for prototypes only where data loss, pause/cold-start, and quota limits are acceptable. For production, compare providers in the intended region and choose explicit RPO/RTO targets before selecting a tier.
+
+PostgreSQL logical exports can be made with `pg_dump`; its consistent export does not block concurrent readers/writers, but PostgreSQL documentation cautions that `pg_dump` alone is generally not the right regular-backup strategy for production. Use managed PITR/automated backups where appropriate, plus encrypted off-provider exports and tested restore drills. See [PostgreSQL pg_dump documentation](https://www.postgresql.org/docs/current/app-pgdump.html).
