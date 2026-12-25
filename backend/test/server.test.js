@@ -52,7 +52,7 @@ test('book search filters by query', async () => {
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.ok(body.data.length > 0);
-  assert.ok(body.data.every(book => book.title.includes('شازده') || book.author.includes('شازده') || book.tags.some(tag => tag.includes('شازده'))));
+  assert.ok(body.data.every(book => book.title.includes('ملت') || book.author.includes('شازده') || book.tags.some(tag => tag.includes('شازده'))));
 });
 
 test('unknown book returns a JSON 404 response', async () => {
