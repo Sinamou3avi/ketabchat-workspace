@@ -62,3 +62,9 @@ Select a durable persistence architecture based on observed data and operational
 
 ## Next task
 Review `docs/engineering/DATABASE_SCHEMA.md` and resolve the six open questions in that document. Do not begin persistence implementation until the design is approved.
+
+## Hosting and operational cost snapshot (2026-12-25)
+
+Public examples reviewed: Neon Free is $0 with 1 GB storage, 100 CU-hours, 5 GB egress and 6-hour instant-restore history; its Launch plan bills compute/storage by usage. Supabase Free is $0 with 500 MB and no automatic backups; Pro is listed at $25/month with daily backups, while PITR is an additional paid feature. Render lists a $6/month small Postgres tier (256 MB RAM); paid backup recovery windows depend on workspace tier. These are database prices/limits only, not the total application bill, and must be revalidated at provider selection. References: [Neon plans](https://neon.com/docs/introduction/plans), [Supabase pricing](https://supabase.com/pricing), [Supabase free backup policy](https://supabase.com/kb/faqs/platform/free-plan-backups), [Render pricing](https://render.com/pricing), [Render backup policy](https://render.com/docs/postgresql-backups).
+
+A sensible prototype can start on a free tier if cold starts, pauses, quotas, and limited recovery are acceptable. Production should not use a tier without an explicit backup/recovery guarantee. Budget for compute, storage, egress, pooling, backup/PITR, monitoring, support, and application hosting. Use managed backups/PITR plus encrypted off-provider logical exports and periodic restore drills; `pg_dump` is useful for logical exports but PostgreSQL documentation does not recommend it as the sole regular production backup strategy ([pg_dump documentation](https://www.postgresql.org/docs/current/app-pgdump.html)).
