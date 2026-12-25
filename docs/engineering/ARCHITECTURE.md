@@ -1,7 +1,16 @@
 # Architecture Baseline
 
 ## Current architecture
-The application is a small Express server that serves static frontend assets and exposes JSON endpoints. Catalogue data is loaded from a local JSON file. Chat sessions are held in process memory.
+The application uses Express to serve static frontend assets and JSON endpoints. Catalogue data is loaded from a local JSON file. Chat sessions are held in process memory.
+
+## Backend structure
+- `server.js`: validates runtime configuration and starts the HTTP listener.
+- `app.js`: composes middleware, API routers, static assets, and fallback handling.
+- `routes/books.js`: catalogue list, search, and detail endpoints.
+- `routes/categories.js`: category endpoint.
+- `routes/chat.js`: mock chat and in-memory session history.
+- `middleware/apiNotFound.js`: JSON 404 response for unmatched API routes.
+- `middleware/errorHandler.js`: centralized JSON error response.
 
 ## API surface
 - `GET /api/health`

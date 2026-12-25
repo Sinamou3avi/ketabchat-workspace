@@ -38,6 +38,15 @@ test('health endpoint returns an OK status', async () => {
   assert.equal(body.status, 'ok');
 });
 
+test('categories endpoint returns the available categories', async () => {
+  const response = await fetch(`${baseUrl}/api/categories`);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.success, true);
+  assert.ok(body.data.includes('همه'));
+  assert.ok(body.data.length > 1);
+});
+
 test('book catalogue returns a non-empty list', async () => {
   const response = await fetch(`${baseUrl}/api/books`);
   assert.equal(response.status, 200);
