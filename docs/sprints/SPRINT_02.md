@@ -1,0 +1,64 @@
+# Sprint 02: Persistence and Backend Core
+
+**Status: In progress (data discovery and schema proposal).** No database driver, migration framework, database service, or persistence implementation has been added.
+
+## Objective
+Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
+
+## Discovery milestone
+- Read the handoff, roadmap, Sprint 1 record, architecture baseline, and technical decisions.
+- Inspected the books, categories, and chat route modules, six-record JSON catalogue, package manifest, Docker/Compose setup, API contract, and frontend chat/book flows.
+- Confirmed current entities: books, single author per book, single category per book, tags, chat sessions, and ordered user/assistant messages.
+- Confirmed no actual user authentication, cart, checkout, order, inventory, or stock data exists yet. The login and add-to-cart UI do not constitute implemented domain workflows.
+- Confirmed only the chat session UUID is stored in browser localStorage; message content is not persisted in the browser or database.
+- Compared PostgreSQL, SQLite, MySQL/MariaDB, document storage, JSON files, and process memory.
+- Recommendation: PostgreSQL with node-postgres and node-pg-migrate. Provider and production service tier remain undecided.
+- Drafted `docs/engineering/DATABASE_SCHEMA.md` as a reviewable proposal before implementation.
+
+## Proposed scope and order
+1. Review and approve the schema and unresolved business rules.
+2. Add PostgreSQL configuration and a local development/test database workflow.
+3. Add ordered migrations and seed the existing six books without inventing ISBN, SKU, inventory, or media data.
+4. Add repository/data-access modules and migrate catalogue/category reads while preserving API response contracts.
+5. Persist chat sessions/messages and make each user/assistant exchange atomic.
+6. Add integration tests for migration, seed idempotency, catalogue filtering/detail, chat creation/retrieval, transaction rollback, and database failure handling.
+7. Update architecture, API contracts, handoff, and this sprint record with exact verification evidence.
+
+## Design constraints
+- Preserve current string book IDs and current route behaviour.
+- Store integer Toman amounts as canonical values; derive localized display strings.
+- Use foreign keys, uniqueness/check constraints, parameterized SQL, and deterministic message ordering.
+- Do not implement users, inventory, carts, or orders until their business rules are specified by their respective sprints.
+- Run migrations as a controlled release step, not concurrently on every application startup.
+- Keep production hosting/provider selection separate from database-engine selection.
+
+## Operational evaluation
+- PostgreSQL offers the best fit for the relational model, constraints, and future multi-row commerce transactions.
+- SQLite remains useful for embedded/local-only use but is not the preferred default for a multi-instance network service with concurrent writes.
+- MySQL/MariaDB are viable but offer no current project-specific advantage over PostgreSQL.
+- MongoDB/document storage is a weaker fit for the current foreign-key-heavy domain.
+- JSON/process memory cannot meet durable multi-instance persistence requirements.
+- Managed services reduce patching and database operations but vary materially in free-tier suspension, storage/compute quotas, backup retention, PITR, connection limits, regions, and support. Do not choose based on headline price alone.
+- No production hosting vendor, region, monthly budget, SLA, RPO, or RTO has been selected. Require managed backups plus encrypted off-provider exports and tested restoration before production launch.
+
+## Verification
+- Discovery was performed against repository source and documentation on 2026-12-25.
+- This milestone changes documentation only. Application tests and Docker builds are not claimed as newly run by this design milestone; GitHub Actions on its PR is the required repository gate.
+
+## Risks and open questions
+- Confirm commercial price unit (Toman vs Rial) and multi-currency needs.
+- Confirm single-author/single-category constraints.
+- Define chat retention, deletion, guest-session ownership, and authorization.
+- Define stock locations/reservations and order/payment state before designing commerce tables.
+- Select a production provider only after region, traffic, availability, backup, recovery, and budget requirements are known.
+
+## Sprint exit criteria
+- Schema approved before implementation.
+- Migrations and repository layer merged with passing CI.
+- Existing catalogue API contracts preserved.
+- Chat history survives process restart and is isolated by session.
+- Migration/seed repeatability and transaction rollback are tested.
+- Operational backup and restore plan documented.
+
+## Next task
+Review `docs/engineering/DATABASE_SCHEMA.md` and resolve the six open questions in that document. Do not begin persistence implementation until the design is approved.

@@ -23,9 +23,28 @@
 - Decision: provide an optional Dockerfile and Compose service while retaining native Node/npm as the baseline.
 - Consequence: container build is checked in CI. This does not select a production hosting platform, orchestration system, database, or release strategy.
 
+### Prefer PostgreSQL for application persistence (2026-12-25)
+- Context: the application already has relational catalogue concepts (books, authors, categories, tags), will need durable chat sessions/messages, and is expected to grow into inventory, carts, and orders. Those future workflows require foreign keys, uniqueness/check constraints, and multi-row transactions. The current deployment platform is deliberately undecided.
+- Options considered:
+  - PostgreSQL: relational integrity, mature transactions, indexes, JSON support where useful, broad managed-hosting availability, and portable self-hosting.
+  - SQLite: lowest operational overhead and excellent embedded/local persistence, but its single-writer model and file-volume durability/backup concerns make it a weaker default for a networked app that may run multiple instances.
+  - MySQL/MariaDB: capable relational alternatives, but no current project or hosting constraint requires choosing them over PostgreSQL.
+  - MongoDB/document storage: flexible documents, but the current domain is relational and benefits more from constraints and joins than document flexibility.
+  - JSON files or process memory: acceptable prototype fixtures only; neither supports concurrent durable writes, relational integrity, or multi-instance operation.
+- Decision: adopt PostgreSQL as the target relational database for the persistence layer. This selects the database engine, not a hosting vendor or production service tier. Revisit only if a concrete hosting constraint makes PostgreSQL unavailable or uneconomic.
+- Implementation direction: use `pg` (node-postgres) with a bounded connection pool and parameterized SQL; use `node-pg-migrate` for ordered, version-controlled migrations. Keep SQL visible and avoid introducing an ORM until query complexity justifies it.
+- Consequences: schema constraints and transactions are enforced by the database; local development can use a PostgreSQL container; production uses a managed PostgreSQL service or a separately operated instance. Configure connection details through environment secrets, support provider-required TLS, and use the provider's pooler when its connection model requires it. Never commit credentials.
+- Hosting/cost caveat: no production provider, region, plan, SLA, or monthly budget has been approved. A low-cost/free tier may be suitable for development, but its sleep, quota, backup, recovery, and availability limits must not be mistaken for production guarantees.
+
+### Proposed persistence boundary and schema (2026-12-25)
+- Context: the current JSON catalogue is read-only fixture data and chat history is process-local. There is no implemented user identity, inventory, cart, or order workflow.
+- Decision: approve the proposed relational model in `docs/engineering/DATABASE_SCHEMA.md` as the design baseline only. Sprint 2 implementation must preserve current API behaviour and seed existing catalogue records. User, inventory, cart, and order tables remain future scope until their business rules are defined.
+- Consequences: derive formatted prices and category lists from canonical data rather than persisting presentation strings or duplicate category arrays. Persist chat messages in insertion order and write each user/assistant exchange atomically.
+
 ## Pending
-- Database: evaluate PostgreSQL and deployment constraints before selection.
-- Authentication: choose only after defining user roles, session requirements, and deployment model.
+- Production database provider, region, service tier, recovery objectives, and budget.
+- Authentication: choose only after defining user roles, identity verification, and session requirements.
+- Inventory reservation and order lifecycle rules.
 - Production deployment platform and CI/CD release strategy.
 - Secrets management and persistent storage strategy.
 
