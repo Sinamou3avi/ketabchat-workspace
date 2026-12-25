@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
 | 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | Completed (PRs #2-#5 merged; CI verified) |
-| 2 | Persistence and backend core | Planned |
+| 2 | Persistence and backend core | In progress (data discovery and schema proposal; no persistence implementation yet) |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
 | 5 | Frontend structure and API integration | Planned |
@@ -13,4 +13,4 @@
 | 8 | Testing, security, performance, accessibility | Planned |
 | 9 | Production deployment and operations | Planned |
 
-Sprint boundaries may be adjusted after implementation discovery. Do not treat proposed technologies as selected until recorded in technical decisions.
+Sprint boundaries may be adjusted after implementation discovery. Do not treat proposed technologies as selected until recorded in technical decisions. Sprint 2 selects PostgreSQL as the target engine but does not select a hosting provider or production service tier.
