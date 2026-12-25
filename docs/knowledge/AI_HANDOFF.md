@@ -9,7 +9,9 @@
 - PR #2 CI: [run #2](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51781836292) passed on its exact PR head.
 - PR #3: merged by squash; merge commit `a5e081744a2d125a0747b72b58d427652e556d9b`.
 - PR #3 CI: [run #3](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51782059419) passed; 13 tests passed and 0 failed.
-- Current branch: `feat/sprint-01-dev-environment`; optional Docker local-development setup and CI image-build verification are in progress.
+- PR #4: merged by squash; merge commit `0fe6c03e84021c10a410b555f0d557c63bfb4294`.
+- PR #4 CI: [run #4](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51782317584) passed; 13 tests passed and the Docker image build succeeded.
+- Current branch: `refactor/sprint-01-backend-modules`; extracting Express routes and middleware into focused modules.
 - Do not modify the original repository.
 
 ## Verified source baseline
@@ -34,15 +36,16 @@
 ## Sprint 1 work and verification
 - PR #2 established the Node test runner, baseline integration tests, and GitHub Actions. Its corrected workflow passed; PR #2 was merged.
 - PR #3 added strict `PORT` validation, request validation, JSON API 404 handling, centralized error handling, and configuration/API tests. CI run #3 passed all 13 tests; PR #3 was merged.
+- PR #4 added an optional Node 20 Alpine container, Compose local workflow, README instructions, and a Docker image build in CI. CI run #4 passed all 13 tests and the image build; PR #4 was merged.
+- Docker is optional for local development only. Production hosting/orchestration remains undecided.
 - CI dependency installation previously reported one moderate npm audit vulnerability. Investigate separately; do not apply broad forced dependency upgrades without review.
-- Current branch adds optional Docker local development, setup documentation, and a Docker image build step in CI. Its PR/CI status is not yet verified.
+- Current branch separates Express app construction, book/category/chat routes, API 404 middleware, and centralized error middleware. A category endpoint regression test was added. This refactor has not yet been verified by GitHub Actions.
 
 ## Immediate next actions
-1. Open a PR from `feat/sprint-01-dev-environment` to `main` and inspect backend tests and Docker image build.
+1. Open a PR from `refactor/sprint-01-backend-modules` to `main` and inspect the backend tests and Docker image build.
 2. Fix any CI failures and merge only after successful checks on the exact PR head.
-3. Evaluate backend modularization and review remaining Sprint 1 scope.
-4. Address frontend escaping/XSS risk before accepting user-managed catalogue content.
-5. At Sprint 1 completion, update all sprint docs with exact commits, PRs, CI results, changed paths, and unresolved risks.
+3. Review remaining Sprint 1 hygiene, including the npm audit finding and frontend escaping/XSS risk.
+4. Close Sprint 1 only when scope, docs, tests, and CI are complete; then prepare the Sprint 2 persistence design without prematurely choosing a database.
 
 ## Handoff rules
 At every sprint end, update this file with completed tasks, exact commits/PRs, test and Actions results, changed paths, unresolved risks, and the next concrete task. Read this file and the current sprint document before continuing in a new conversation.
