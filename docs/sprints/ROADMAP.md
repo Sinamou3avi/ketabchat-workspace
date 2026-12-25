@@ -3,8 +3,8 @@
 | Sprint | Goal | Status |
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
-| 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | In progress (PRs #2, #3, and #4 merged; backend modularization in progress) |
-| 2 | Database and backend core | Planned |
+| 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | Completed (PRs #2-#5 merged; CI verified) |
+| 2 | Persistence and backend core | Planned |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
 | 5 | Frontend structure and API integration | Planned |
