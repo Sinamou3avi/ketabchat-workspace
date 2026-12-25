@@ -2,13 +2,14 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
+const { loadConfig } = require('./config');
 const books = require('./data/books.json');
 
+const { port: PORT } = loadConfig();
 const app = express();
-const PORT = process.env.PORT || 3001;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // Serve frontend static files
 app.use(express.static(path.join(__dirname, '../frontend')));
@@ -23,19 +24,28 @@ app.get('/api/health', (req, res) => {
 // Get all books
 app.get('/api/books', (req, res) => {
   const { category, q } = req.query;
+
+  if ((category !== undefined && typeof category !== 'string') ||
+      (q !== undefined && typeof q !== 'string')) {
+    return res.status(400).json({
+      success: false,
+      message: 'پارامترهای جست‌وجو نامعتبر هستند'
+    });
+  }
+
   let result = [...books];
 
   if (category && category !== 'همه') {
-    result = result.filter(b => b.category === category);
+    result = result.filter(book => book.category === category);
   }
 
   if (q) {
     const query = q.toLowerCase();
     result = result.filter(
-      b =>
-        b.title.toLowerCase().includes(query) ||
-        b.author.toLowerCase().includes(query) ||
-        b.tags.some(t => t.toLowerCase().includes(query))
+      book =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query) ||
+        book.tags.some(tag => tag.toLowerCase().includes(query))
     );
   }
 
@@ -44,7 +54,7 @@ app.get('/api/books', (req, res) => {
 
 // Get single book
 app.get('/api/books/:id', (req, res) => {
-  const book = books.find(b => b.id === req.params.id);
+  const book = books.find(item => item.id === req.params.id);
   if (!book) {
     return res.status(404).json({ success: false, message: 'کتاب پیدا نشد' });
   }
@@ -53,17 +63,25 @@ app.get('/api/books/:id', (req, res) => {
 
 // Categories
 app.get('/api/categories', (req, res) => {
-  const cats = [...new Set(books.map(b => b.category))];
-  res.json({ success: true, data: ['همه', ...cats] });
+  const categories = [...new Set(books.map(book => book.category))];
+  res.json({ success: true, data: ['همه', ...categories] });
 });
 
 // Simple AI Chat mock
 const chatHistory = {};
 
 app.post('/api/chat', (req, res) => {
-  const { message, sessionId } = req.body;
-  if (!message || !message.trim()) {
-    return res.status(400).json({ success: false, message: 'پیام خالی است' });
+  const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+    ? req.body
+    : {};
+  const { message, sessionId } = body;
+
+  if (typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ success: false, message: 'پیام باید یک رشته غیرخالی باشد' });
+  }
+
+  if (sessionId !== undefined && (typeof sessionId !== 'string' || !sessionId.trim())) {
+    return res.status(400).json({ success: false, message: 'شناسه نشست نامعتبر است' });
   }
 
   const sid = sessionId || uuidv4();
@@ -79,7 +97,7 @@ app.post('/api/chat', (req, res) => {
     const random = books[Math.floor(Math.random() * books.length)];
     reply = `پیشنهاد من کتاب «${random.title}» نوشته ${random.author} است. این کتاب در دسته ${random.category} قرار داره و قیمتش ${random.priceFormatted} هست. اگه دوست داشتی می‌تونم بیشتر در موردش توضیح بدم.`;
   } else if (lower.includes('خلاصه') || lower.includes('خلاصه بگو')) {
-    const found = books.find(b => lower.includes(b.title.toLowerCase().slice(0, 4)));
+    const found = books.find(book => lower.includes(book.title.toLowerCase().slice(0, 4)));
     if (found) {
       reply = `خلاصه کتاب «${found.title}»:\n${found.description}`;
     } else {
@@ -109,9 +127,29 @@ app.get('/api/chat/:sessionId', (req, res) => {
   res.json({ success: true, data: history });
 });
 
+// Keep API misses in the JSON API response contract.
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'مسیر API پیدا نشد' });
+});
+
 // Fallback to frontend
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/index.html'));
+});
+
+// Centralized error response for parser and unexpected route errors.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 600
+    ? err.status
+    : 500;
+  const message = status < 500
+    ? err.message
+    : 'خطای داخلی سرور';
+
+  if (status >= 500) console.error(err);
+  res.status(status).json({ success: false, message });
 });
 
 app.listen(PORT, () => {
