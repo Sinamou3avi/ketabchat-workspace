@@ -5,12 +5,10 @@
 - Sprint 0: completed; PR #1 merged.
 - Working repository: `Sinamou3avi/ketabchat-workspace`.
 - Original source: `Sinamou3avi/ketabchat-full` (read-only reference; do not modify).
-- Active branch: `feat/sprint-01-foundation`.
-- Active pull request: [#2](https://github.com/Sinamou3avi/ketabchat-workspace/pull/2), open.
-- CI workflow: `.github/workflows/backend-ci.yml`.
-- Latest inspected CI run before the current fix: [Backend CI run #1](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51781507590), failed in the book-search test.
-- Failure cause: the test queried for `شازده`, which is not present in the six-book fixture. The catalogue contains `ملت عشق`; the test is being corrected to query for `ملت`.
-- PR #2 must not be merged until a new Actions run passes and the changed test is reviewed.
+- PR #2: merged successfully by squash; merge commit `357779e9f03aac6f86e6669356a33f6e2bcedccd`.
+- PR #2 CI: [run #2](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51781836292) completed successfully for head `d1a7ff9b065d596fe38fa977fea5753c5e37a06f`.
+- Current working branch: `feat/sprint-01-config-validation`; configuration/error-handling milestone is being prepared for review.
+- Do not modify the original repository.
 
 ## Verified source baseline
 - Express 4 backend with static JSON catalogue.
@@ -32,19 +30,19 @@
 9. Production deployment, monitoring, and backups.
 
 ## Sprint 1 work and verification
-- Added Node's built-in test runner as `npm test`.
-- Added integration coverage for health, catalogue listing, catalogue search, and missing-book 404.
-- Added GitHub Actions using Node.js 20, `npm ci`, and `npm test`.
-- Initial workflow evidence: dependency installation passed; health, catalogue listing, and missing-book tests passed; search test failed because its query did not match fixture data.
-- The search test fixture correction is committed to PR #2; the new workflow result is pending. Do not claim tests pass until GitHub Actions confirms it.
-- Initial CI install reported one moderate npm audit vulnerability. Investigate separately; do not apply broad forced dependency upgrades without review.
+- PR #2 added Node's built-in test runner, four integration tests, and GitHub Actions backend CI.
+- Initial CI run #1 failed because the search test queried a title absent from the sample catalogue.
+- Corrected the test to search for `ملت`.
+- CI run #2 passed: Node setup, dependency installation, and all four tests succeeded. PR #2 was merged only after this exact-head success was verified.
+- Initial CI dependency installation reported one moderate npm audit vulnerability. Review separately; do not apply broad forced dependency upgrades without review.
+- Current branch adds validated PORT configuration, chat/search request validation, JSON API 404 handling, centralized JSON error responses, and expanded tests. Its PR/CI status is not yet verified.
 
 ## Immediate next actions
-1. Inspect the new Actions run for PR #2 and read logs if it fails.
-2. Merge PR #2 only after all required checks pass.
-3. Continue Sprint 1 with environment configuration/startup validation and centralized error handling/request validation.
-4. Evaluate Docker/dev setup and backend modularization without introducing a database prematurely.
-5. Address frontend escaping/XSS risk before accepting user-managed catalogue content.
+1. Open a PR from `feat/sprint-01-config-validation` to `main` and inspect its GitHub Actions run.
+2. Fix any CI failures and merge only after successful checks on the exact PR head.
+3. Continue Sprint 1 by evaluating Docker/local development and backend modularization against deployment constraints.
+4. Address frontend escaping/XSS risk before accepting user-managed catalogue content.
+5. At Sprint 1 completion, update all sprint docs with exact commits, PRs, CI results, changed paths, and unresolved risks.
 
 ## Handoff rules
 At every sprint end, update this file with completed tasks, exact commits/PRs, test and Actions results, changed paths, unresolved risks, and the next concrete task. Read this file and the current sprint document before continuing in a new conversation.
