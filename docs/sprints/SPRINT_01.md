@@ -1,6 +1,6 @@
 # Sprint 01: Foundation and CI
 
-<badge>Completed</badge>
+**Status: Completed**
 
 ## Objective
 Establish a repeatable backend test baseline, configuration validation, consistent API error handling, documented local development workflows, and a maintainable backend foundation.
