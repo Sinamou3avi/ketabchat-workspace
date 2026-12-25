@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
 | 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | Completed (PRs #2-#5 merged; CI verified) |
-| 2 | Persistence and backend core | In progress (data discovery and schema proposal; no persistence implementation yet) |
+| 2 | Persistence and backend core | In progress (PostgreSQL schema proposal merged in PR #7; awaiting business-rule approval before implementation) |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
 | 5 | Frontend structure and API integration | Planned |
