@@ -48,11 +48,11 @@ test('book catalogue returns a non-empty list', async () => {
 });
 
 test('book search filters by query', async () => {
-  const response = await fetch(`${baseUrl}/api/books?q=%D8%B4%D8%A7%D8%B2%D8%AF%D9%87`);
+  const response = await fetch(`${baseUrl}/api/books?q=%D9%85%D9%84%D8%AA`);
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.ok(body.data.length > 0);
-  assert.ok(body.data.every(book => book.title.includes('ملت') || book.author.includes('شازده') || book.tags.some(tag => tag.includes('شازده'))));
+  assert.ok(body.data.every(book => book.title.includes('ملت')));
 });
 
 test('unknown book returns a JSON 404 response', async () => {
