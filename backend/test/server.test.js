@@ -55,6 +55,42 @@ test('book search filters by query', async () => {
   assert.ok(body.data.every(book => book.title.includes('ملت')));
 });
 
+test('invalid search parameter types return a JSON 400 response', async () => {
+  const response = await fetch(`${baseUrl}/api/books?q[]=ملت`);
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(body.success, false);
+});
+
+test('chat rejects missing and non-string messages', async () => {
+  for (const payload of [{}, { message: 42 }, { message: '   ' }]) {
+    const response = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).success, false);
+  }
+});
+
+test('malformed JSON receives a consistent JSON 400 response', async () => {
+  const response = await fetch(`${baseUrl}/api/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{"message":'
+  });
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(body.success, false);
+});
+
+test('unknown API routes return a JSON 404 response', async () => {
+  const response = await fetch(`${baseUrl}/api/not-a-route`);
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).success, false);
+});
+
 test('unknown book returns a JSON 404 response', async () => {
   const response = await fetch(`${baseUrl}/api/books/not-a-real-book`);
   assert.equal(response.status, 404);
