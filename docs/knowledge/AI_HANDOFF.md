@@ -12,6 +12,7 @@
 - PR #4: merged; merge commit `0fe6c03e84021c10a410b555f0d557c63bfb4294`. CI run [51782317584](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51782317584) passed with 13 tests and a successful Docker image build.
 - PR #5: merged; merge commit `cb6dd8af6b5fb41e040fe7b62c69530b13f380bb`. CI run [51782557669](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51782557669) passed with 14 tests and a successful Docker image build.
 - PR #6: merged; merge commit `651c4a84c203c6a059da60e7c1c56d6be9b6db2c`. Sprint 1 closeout documentation.
+- PR #7: open, proposing the Sprint 2 PostgreSQL data model and design documentation. Branch: `docs/sprint-02-data-model`. Latest known head: `f4cdbfd0615786a7ce651066b38a575436273517`. Latest known CI run [51783265476](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783265476) was in progress at the last check; re-check before making any claim or merging.
 - The original `ketabchat-full` repository has not been modified.
 
 ## Verified architecture and data model
@@ -51,13 +52,61 @@
 - An initial npm audit reported one moderate vulnerability; run a fresh audit before targeted remediation.
 
 ## Next actions
-1. Review the schema proposal and answer the six open questions in `docs/engineering/DATABASE_SCHEMA.md`.
-2. Do not add database code or migrations before schema/business-rule approval.
-3. After approval, implement PostgreSQL configuration, local test database, migrations, idempotent seed, catalogue repositories, and chat persistence in separate reviewable steps.
-4. Keep original repository read-only and use dedicated branches, meaningful commits, PRs, and verified GitHub Actions.
+1. Re-check PR #7 and Actions run #51783265476. Inspect failed jobs/logs if it failed; if still running, wait and re-check. Do not merge until required checks pass.
+2. If checks pass, review and merge PR #7, then record the exact merge commit and verified CI evidence in the sprint docs and this handoff.
+3. Obtain explicit answers/approval for the six schema/business questions in `docs/engineering/DATABASE_SCHEMA.md`.
+4. Do not add database code or migrations before schema/business-rule approval.
+5. After approval, implement PostgreSQL configuration, local test database, migrations, idempotent seed, catalogue repositories, and chat persistence in separate reviewable steps.
+6. Keep original repository read-only and use dedicated branches, meaningful commits, PRs, and verified GitHub Actions.
+
+## Mandatory continuation-prompt rule
+- Every user-facing project progress report, milestone update, sprint closeout, and handoff MUST end with a ready-to-copy continuation prompt for the next ChatGPT session. This is mandatory even if the next step is waiting for user decisions or CI.
+- Never assume the user will ask for the prompt. Include it proactively every time.
+- The prompt must be specific to the actual repository, current sprint, current PR/branch/commit, verified status, outstanding decisions, and the single next execution sequence. It must tell the next session to read this file and the relevant sprint/design documents first.
+- Keep the prompt in a clearly labelled, copyable fenced text block at the very end of the response. Do not put anything after it.
+- Do not provide a generic prompt that loses project state. Update the prompt whenever the sprint, PR, branch, CI result, merge state, or next milestone changes.
+- If the user asks for a continuation prompt directly, provide it in that same response and still follow this rule for future project progress responses.
+
+## Current ready-to-copy continuation prompt
+```text
+Continue the KetabChat project.
+
+Working repository: https://github.com/Sinamou3avi/ketabchat-workspace
+Original repository: https://github.com/Sinamou3avi/ketabchat-full (strictly read-only; never modify it).
+
+Current sprint: Sprint 2, Persistence and Backend Core.
+Current milestone: PostgreSQL schema proposal and data discovery are documented; persistence implementation has NOT started.
+Current PR: #7, https://github.com/Sinamou3avi/ketabchat-workspace/pull/7
+Branch: docs/sprint-02-data-model
+Latest known branch head: f4cdbfd0615786a7ce651066b38a575436273517
+Latest known Actions run: https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783265476
+Important: that Actions run was still in progress at the last recorded check. Verify its live status and job results before claiming success or merging.
+
+First read:
+- docs/knowledge/AI_HANDOFF.md
+- docs/sprints/SPRINT_02.md
+- docs/sprints/ROADMAP.md
+- docs/engineering/DATABASE_SCHEMA.md
+- docs/knowledge/TECHNICAL_DECISIONS.md
+
+Next sequence:
+1. Inspect PR #7, its latest head SHA, checks, and Actions run #51783265476. If pending, wait/re-check. If failed, inspect logs, fix on the same branch, commit, and verify the rerun. Do not merge with failing or pending required checks.
+2. If all required checks pass, merge PR #7 and capture the exact merge commit and CI evidence.
+3. Update sprint/roadmap/handoff documentation with verified merge and test evidence in a dedicated documentation change and PR.
+4. Ask for explicit approval/answers to the schema questions in DATABASE_SCHEMA.md. Do not implement migrations or persistence until the schema/business rules are approved.
+5. Continue Sprint 2 implementation only after approval, in small reviewable branches/commits/PRs with CI verification.
+
+Project rules:
+- Make real GitHub changes, not just suggested patches.
+- Use dedicated branches, meaningful commits, PRs, and verify GitHub Actions before merging.
+- Never claim a test, CI run, merge, or deployment succeeded without checking evidence.
+- Update AI_HANDOFF.md and relevant sprint docs after every milestone.
+- Every progress report and handoff must end with the next ready-to-copy continuation prompt.
+- Keep ketabchat-full read-only.
+```
 
 ## Handoff rules
-At every milestone and sprint end, update this file with completed tasks, exact commits/PRs, test and Actions results, changed paths, unresolved risks, and the next concrete task. Read this file and the current sprint document before continuing.
+At every milestone and sprint end, update this file with completed tasks, exact commits/PRs, test and Actions results, changed paths, unresolved risks, and the next concrete task. Read this file and the current sprint document before continuing. Always include the ready-to-copy next-session prompt at the end of every user-facing project progress response.
 
 ## Hosting and cost research snapshot
 - Compared public entry-level PostgreSQL offerings on 2026-12-25: Neon Free $0 with 1 GB/project and 6-hour instant-restore history; Supabase Free $0 with 500 MB and no automatic backups (Pro listed at $25/month with daily backups); Render small paid Postgres listed at $6/month, with PITR recovery retention varying by workspace plan.
