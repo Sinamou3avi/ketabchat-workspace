@@ -5,18 +5,25 @@
 - Working repository: `Sinamou3avi/ketabchat-workspace`.
 - Original source: `Sinamou3avi/ketabchat-full` (do not modify without explicit approval).
 - Active branch: `chore/sprint-00-baseline`.
-- Migration policy: copy application source and package metadata; exclude committed `node_modules`.
+- Pull request: [#1](https://github.com/Sinamou3avi/ketabchat-workspace/pull/1), open and mergeable.
+- Migration policy: copied application source and package metadata; excluded committed `node_modules`.
 
 ## Verified source baseline
 - Express 4 backend with static JSON catalogue.
 - Vanilla JS single-page frontend.
 - In-memory mock chat.
-- No database, production auth, cart/checkout, tests, or CI workflows were present in the source audit.
+- No database, production auth, cart/checkout implementation, tests, or GitHub Actions workflows were present in the source audit.
 - Potential XSS exposure exists where book fields are interpolated into `innerHTML` templates.
+
+## Workspace contents
+- Migrated: root README, backend package manifest/lockfile/server/sample data, frontend index.
+- Added: .gitignore and engineering docs, knowledge docs, sprint roadmap and Sprint 0 record.
+- Excluded: `backend/node_modules`.
+- No Actions workflow runs exist for the PR because no workflow has been added yet. Do not claim CI passed.
 
 ## Sprint roadmap
 0. Repository migration, audit, docs, and working agreements.
-1. Repository hygiene, backend structure/configuration, local development setup, and CI quality gates.
+1. Repository hygiene, backend structure/configuration, local development setup, tests, and CI quality gates.
 2. Persistence and backend core.
 3. Authentication and authorization.
 4. Catalogue, search, categories, and inventory APIs.
@@ -26,11 +33,12 @@
 8. Security, automated tests, performance, and accessibility hardening.
 9. Production deployment, monitoring, and backups.
 
-## Next actions
-1. Finish copying the original source files and add repository hygiene/docs.
-2. Verify tree, branch, and commits.
-3. Open a PR into main; do not merge without review/approval.
-4. Start Sprint 1 only after the migration PR is reviewed and merged.
+## Immediate next actions
+1. Review and merge PR #1 after verifying the migration.
+2. Start Sprint 1 from updated main in a new branch.
+3. Add a minimal test suite and GitHub Actions CI before substantial feature changes.
+4. Refactor backend configuration and error handling, then assess Docker/dev setup.
+5. Address frontend escaping/XSS risk before adding user-managed catalogue content.
 
 ## Handoff rules
 At every sprint end, update this file with completed tasks, exact commits/PRs, test and Actions results, changed paths, unresolved risks, and the next concrete task. Read this file and the current sprint document before continuing in a new conversation.
