@@ -1,62 +1,46 @@
-# کتابچت | KetabChat — Luxury Book Experience
+# کتابچت | KetabChat
 
-یک پلتفرم لوکس و مینیمال برای کشف کتاب و گفت‌وگو با هوش مصنوعی.
+یک پلتفرم مینیمال برای کشف کتاب و گفت‌وگو با دستیار کتاب‌خوان.
 
-## ساختار پروژه
+## پیش‌نیازها
+- Node.js 20+
+- npm
+- اختیاری: Docker و Docker Compose برای اجرای کانتینری محیط توسعه
 
-```
-ketabchat/
-├── backend/
-│   ├── data/books.json     # دیتای کتاب‌ها
-│   ├── server.js           # سرور Express
-│   └── package.json
-├── frontend/
-│   └── index.html          # فرانت‌اند کامل (HTML + CSS + JS)
-└── README.md
-```
+## اجرای محلی با Node.js
 
-## راه‌اندازی
+از پوشه backend، وابستگی‌ها را با `npm ci` نصب و با `npm start` اجرا کنید. سپس [http://localhost:3001](http://localhost:3001) را باز کنید.
 
-### ۱. نصب وابستگی‌ها
+برای اجرای تست‌ها از همان پوشه، دستور `npm test` را اجرا کنید.
 
-```bash
-cd backend
-npm install
-```
+سرور از متغیر محیطی `PORT` استفاده می‌کند و در صورت تنظیم نبودن آن، پورت `3001` را انتخاب می‌کند. مقدار باید یک عدد صحیح بین 1 و 65535 باشد.
 
-### ۲. اجرای سرور
+## اجرای اختیاری با Docker Compose
 
-```bash
-npm start
-```
+از ریشه مخزن دستور `docker compose up --build` را اجرا کنید و [http://localhost:3001](http://localhost:3001) را باز کنید.
 
-سپس مرورگر را باز کنید:
+برای تغییر پورت میزبان، مقدار `KETABCHAT_HOST_PORT` را در محیط یا فایل محلی `.env` تنظیم کنید. نمونه در `.env.example` قرار دارد. برای توقف سرویس از `docker compose down` استفاده کنید.
 
-**http://localhost:3001**
+این تنظیمات صرفاً مسیر جایگزین توسعه محلی هستند و به معنی انتخاب پلتفرم یا معماری استقرار production نیستند.
 
 ## قابلیت‌ها
 
 ### فرانت‌اند
-- طراحی مینیمال و لوکس (کرم + طلایی + مشکی)
-- ریسپانسیو کامل
-- جستجوی زنده کتاب
-- فیلتر بر اساس دسته‌بندی
-- مودال جزئیات کتاب
-- چت‌بات هوشمند (متصل به API)
+- رابط واکنش‌گرا با HTML، CSS و JavaScript ساده
+- جست‌وجو و فیلتر دسته‌بندی کتاب
+- نمایش جزئیات کتاب
+- چت نمونه متصل به API
 
-### بک‌اند (Node.js + Express)
-- `GET  /api/books`          → لیست کتاب‌ها (با فیلتر جستجو و دسته)
-- `GET  /api/books/:id`      → جزئیات یک کتاب
-- `GET  /api/categories`     → دسته‌بندی‌ها
-- `POST /api/chat`           → چت با دستیار کتاب‌خوان
-- `GET  /api/health`         → وضعیت سرور
+### API بک‌اند
+- `GET /api/health` وضعیت سرویس
+- `GET /api/books` فهرست کتاب‌ها با فیلتر جست‌وجو و دسته
+- `GET /api/books/:id` جزئیات کتاب
+- `GET /api/categories` دسته‌بندی‌ها
+- `POST /api/chat` گفت‌وگو با دستیار نمونه
+- `GET /api/chat/:sessionId` تاریخچه نشست
 
 ## تکنولوژی‌ها
-
-- **Frontend**: HTML5, CSS3, Vanilla JS
-- **Backend**: Node.js, Express, CORS
-- **فونت**: Vazirmatn
-
----
-
-ساخته شده با ❤️ برای تجربه لوکس کتاب‌خوانی
+- Frontend: HTML5, CSS3, Vanilla JavaScript
+- Backend: Node.js 20, Express 4
+- Package manager: npm
+- Optional local runtime: Docker Compose

@@ -5,16 +5,18 @@
 - Sprint 0: completed; PR #1 merged.
 - Working repository: `Sinamou3avi/ketabchat-workspace`.
 - Original source: `Sinamou3avi/ketabchat-full` (read-only reference; do not modify).
-- PR #2: merged successfully by squash; merge commit `357779e9f03aac6f86e6669356a33f6e2bcedccd`.
-- PR #2 CI: [run #2](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51781836292) completed successfully for head `d1a7ff9b065d596fe38fa977fea5753c5e37a06f`.
-- Current working branch: `feat/sprint-01-config-validation`; configuration/error-handling milestone is being prepared for review.
+- PR #2: merged by squash; merge commit `357779e9f03aac6f86e6669356a33f6e2bcedccd`.
+- PR #2 CI: [run #2](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51781836292) passed on its exact PR head.
+- PR #3: merged by squash; merge commit `a5e081744a2d125a0747b72b58d427652e556d9b`.
+- PR #3 CI: [run #3](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51782059419) passed; 13 tests passed and 0 failed.
+- Current branch: `feat/sprint-01-dev-environment`; optional Docker local-development setup and CI image-build verification are in progress.
 - Do not modify the original repository.
 
 ## Verified source baseline
 - Express 4 backend with static JSON catalogue.
 - Vanilla JS single-page frontend.
 - In-memory mock chat.
-- No database, production auth, cart/checkout implementation.
+- No database, production authentication, or cart/checkout implementation.
 - Potential XSS exposure exists where book fields are interpolated into `innerHTML` templates.
 
 ## Sprint roadmap
@@ -30,17 +32,15 @@
 9. Production deployment, monitoring, and backups.
 
 ## Sprint 1 work and verification
-- PR #2 added Node's built-in test runner, four integration tests, and GitHub Actions backend CI.
-- Initial CI run #1 failed because the search test queried a title absent from the sample catalogue.
-- Corrected the test to search for `ملت`.
-- CI run #2 passed: Node setup, dependency installation, and all four tests succeeded. PR #2 was merged only after this exact-head success was verified.
-- Initial CI dependency installation reported one moderate npm audit vulnerability. Review separately; do not apply broad forced dependency upgrades without review.
-- Current branch adds validated PORT configuration, chat/search request validation, JSON API 404 handling, centralized JSON error responses, and expanded tests. Its PR/CI status is not yet verified.
+- PR #2 established the Node test runner, baseline integration tests, and GitHub Actions. Its corrected workflow passed; PR #2 was merged.
+- PR #3 added strict `PORT` validation, request validation, JSON API 404 handling, centralized error handling, and configuration/API tests. CI run #3 passed all 13 tests; PR #3 was merged.
+- CI dependency installation previously reported one moderate npm audit vulnerability. Investigate separately; do not apply broad forced dependency upgrades without review.
+- Current branch adds optional Docker local development, setup documentation, and a Docker image build step in CI. Its PR/CI status is not yet verified.
 
 ## Immediate next actions
-1. Open a PR from `feat/sprint-01-config-validation` to `main` and inspect its GitHub Actions run.
+1. Open a PR from `feat/sprint-01-dev-environment` to `main` and inspect backend tests and Docker image build.
 2. Fix any CI failures and merge only after successful checks on the exact PR head.
-3. Continue Sprint 1 by evaluating Docker/local development and backend modularization against deployment constraints.
+3. Evaluate backend modularization and review remaining Sprint 1 scope.
 4. Address frontend escaping/XSS risk before accepting user-managed catalogue content.
 5. At Sprint 1 completion, update all sprint docs with exact commits, PRs, CI results, changed paths, and unresolved risks.
 

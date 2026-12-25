@@ -3,7 +3,7 @@
 | Sprint | Goal | Status |
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
-| 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | In progress (PR #2 merged; configuration/error-handling follow-up under review) |
+| 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | In progress (PRs #2 and #3 merged; optional Docker dev setup in progress) |
 | 2 | Database and backend core | Planned |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
