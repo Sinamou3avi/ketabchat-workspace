@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: In progress (schema proposal merged; awaiting business-rule approval).** PR #7 is merged. No database driver, migration framework, database service, or persistence implementation has been added.
+**Status: In progress (schema and business rules approved; persistence implementation is next).** PR #7 is merged. No database driver, migration framework, database service, or persistence implementation has been added.
 
 ## Objective
 Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
@@ -8,7 +8,7 @@ Select a durable persistence architecture based on observed data and operational
 ## Discovery milestone
 - Read the handoff, roadmap, Sprint 1 record, architecture baseline, and technical decisions.
 - Inspected the books, categories, and chat route modules, six-record JSON catalogue, package manifest, Docker/Compose setup, API contract, and frontend chat/book flows.
-- Confirmed current entities: books, single author per book, single category per book, tags, chat sessions, and ordered user/assistant messages.
+- Confirmed current fixture shape: books with one current author/category each, tags, chat sessions, and ordered user/assistant messages. The approved target model supports multiple authors and categories per book.
 - Confirmed no actual user authentication, cart, checkout, order, inventory, or stock data exists yet. The login and add-to-cart UI do not constitute implemented domain workflows.
 - Confirmed only the chat session UUID is stored in browser localStorage; message content is not persisted in the browser or database.
 - Compared PostgreSQL, SQLite, MySQL/MariaDB, document storage, JSON files, and process memory.
@@ -26,7 +26,12 @@ Select a durable persistence architecture based on observed data and operational
 
 ## Design constraints
 - Preserve current string book IDs and current route behaviour.
-- Store integer Toman amounts as canonical values; derive localized display strings.
+- Store integer Toman amounts as canonical values; no multi-currency or implicit Rial conversion. Derive localized display strings.
+- Model authors and categories as many-to-many via `book_authors` and `book_categories`; seed the current fixture with its existing single relationships.
+- Support guest chat with a cryptographically random 256-bit opaque bearer token; persist only its SHA-256 hash. Never authorize by internal/guessable UUID.
+- Retain guest chat until explicit deletion or a future approved retention policy. Support cascading session deletion; defer export until authenticated identity and an export workflow exist.
+- Keep PostgreSQL provider-neutral via environment configuration. Production provider/region/budget/RPO/RTO remain undecided.
+- Explicitly exclude inventory, carts, checkout, orders, payments, and stock reservation from Sprint 2.
 - Use foreign keys, uniqueness/check constraints, parameterized SQL, and deterministic message ordering.
 - Do not implement users, inventory, carts, or orders until their business rules are specified by their respective sprints.
 - Run migrations as a controlled release step, not concurrently on every application startup.
@@ -48,12 +53,12 @@ Select a durable persistence architecture based on observed data and operational
 - Post-merge `main` GitHub Actions [run 51783844637](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783844637) passed on merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`; backend tests and Docker image build succeeded.
 - PR #7 changed documentation/design only. No database driver, migrations, database service, or persistence code was introduced.
 
-## Risks and open questions
-- Confirm commercial price unit (Toman vs Rial) and multi-currency needs.
-- Confirm single-author/single-category constraints.
-- Define chat retention, deletion, guest-session ownership, and authorization.
-- Define stock locations/reservations and order/payment state before designing commerce tables.
-- Select a production provider only after region, traffic, availability, backup, recovery, and budget requirements are known.
+## Remaining deferred decisions and risks
+- Production provider, region, budget, availability target, data residency, backup policy, RPO, and RTO remain undecided.
+- Authentication and user ownership are deferred to the authentication sprint; guest bearer tokens are the interim ownership mechanism.
+- Inventory locations, stock reservation, carts, checkout, order/payment lifecycle are future scope and must be designed before implementation in their respective sprints.
+- The frontend currently interpolates book values into innerHTML; escaping/sanitization remains necessary before user-managed catalogue data.
+- CORS policy remains broad and needs a deployment-aware policy.
 
 ## Sprint exit criteria
 - Schema approved before implementation.
@@ -64,7 +69,7 @@ Select a durable persistence architecture based on observed data and operational
 - Operational backup and restore plan documented.
 
 ## Next task
-Obtain explicit owner approval and answers to the six open questions in `docs/engineering/DATABASE_SCHEMA.md`. Do not begin persistence implementation or write migrations until the business rules and schema are approved.
+Begin PostgreSQL persistence foundation on a dedicated branch: add `pg` configuration and bounded pool, a local PostgreSQL test workflow, and `node-pg-migrate` setup with the approved schema. Add integration tests for migration up/down and configuration failures. Do not select a production provider or add commerce tables.
 
 ## Hosting and operational cost snapshot (2026-12-25)
 
