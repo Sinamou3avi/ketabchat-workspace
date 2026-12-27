@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
 | 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | Completed (PRs #2-#5 merged; CI verified) |
-| 2 | Persistence and backend core | In progress (PR #9 and #10 merged with PR-head and post-merge CI passed; PR #11 merged with PR-head and post-merge CI passed; PR #12 merged with PR-head and post-merge CI passed; database-backed catalogue repository/API compatibility underway on `feat/catalogue-repositories`) |
+| 2 | Persistence and backend core | In progress (PR #9 and #10 merged with PR-head and post-merge CI passed; PR #11 merged with PR-head and post-merge CI passed; PR #12 merged with PR-head and post-merge CI passed; PR #13 open for database-backed catalogue repository/API compatibility; latest-head CI pending) |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
 | 5 | Frontend structure and API integration | Planned |
