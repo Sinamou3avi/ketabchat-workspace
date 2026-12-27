@@ -211,6 +211,14 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     assert.equal(historyAfterRestart.status, 200);
     assert.equal((await historyAfterRestart.json()).data.length, 4);
 
+    const thirdTurnAfterRestart = await fetch(`${baseUrl}/api/chat`, {
+      method: 'POST',
+      headers: { Cookie: firstCookieHeader, 'content-type': 'application/json' },
+      body: JSON.stringify({ message: 'قیمت این کتاب چقدر است؟' })
+    });
+    assert.equal(thirdTurnAfterRestart.status, 200);
+    assert.equal((await thirdTurnAfterRestart.json()).history.length, 6);
+
     const secondSessionResponse = await fetch(`${baseUrl}/api/chat`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -228,7 +236,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     const firstHistoryAfterSecondSession = await fetch(`${baseUrl}/api/chat/history`, {
       headers: { Cookie: firstCookieHeader }
     });
-    assert.equal((await firstHistoryAfterSecondSession.json()).data.length, 4);
+    assert.equal((await firstHistoryAfterSecondSession.json()).data.length, 6);
 
     const secondHistory = await fetch(`${baseUrl}/api/chat/history`, {
       headers: { Cookie: secondCookieHeader }
