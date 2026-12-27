@@ -1,13 +1,13 @@
-# Proposed Database Schema
+# Database Schema
 
-**Status: core schema, six-book seed, and database-backed catalogue reads implemented by PRs #11–#13.** Durable guest chat is being implemented on PR #14 using the existing chat tables; the production database provider remains undecided.
+**Status: Sprint 2 persistence implementation merged through PR #14.** The core schema, insert-only six-book seed, PostgreSQL-backed catalogue reads, and durable guest chat are implemented. Provider-specific backup automation and RPO/RTO remain undecided; see [DATABASE_OPERATIONS.md](DATABASE_OPERATIONS.md).
 
 ## Discovery findings
 
 - `backend/data/books.json` is the canonical six-book catalogue fixture. Each record has a string ID, title, one author, integer `price` in Toman, a preformatted `priceFormatted` string, one category, page count, publisher, language, description, two presentation colours, and a string-array of tags.
 - `GET /api/books` now reads PostgreSQL through a repository, filters by linked category and substring match across title, author, and tags. `GET /api/books/:id` looks up the preserved string ID. `GET /api/categories` derives distinct linked categories from PostgreSQL.
-- `POST /api/chat` accepts a non-empty message and optional caller-supplied session ID. It creates a UUID when absent, appends a user message and assistant reply with ISO timestamps, and returns the complete history.
-- `GET /api/chat/:sessionId` returns the process-local array or an empty array. Data disappears on restart and is not shared across instances. The frontend stores only the session ID in `localStorage`; it does not restore/render history on page load.
+- `POST /api/chat` accepts a non-empty message and resolves the guest session from the HttpOnly cookie or an Authorization bearer token. A new session receives a cryptographically random 256-bit token; the response sets the browser cookie after the transaction commits.
+- `GET /api/chat/history` returns database-backed messages scoped to the bearer token. `DELETE /api/chat/session` explicitly deletes the session and cascades to its messages. The frontend restores history on page load and confirms before deletion.
 - Login is a simulated alert. There is no authenticated user, cart persistence, checkout, order, or stock/inventory API. The “add to cart” button is currently presentation-only.
 - The six fixture records contain no ISBN, SKU, stock quantity, image URL, discount, tax, or fulfilment information. Those values must not be fabricated during seeding.
 
@@ -54,7 +54,7 @@
 
 ### `chat_sessions`
 - `id`: UUID primary key, internal only.
-- `session_token_hash`: bytea not null unique. Hash a cryptographically random 256-bit opaque guest token with SHA-256 in the application; return the raw token once to the browser and never persist or log it. Do not expose the internal UUID as a bearer credential.
+- `session_token_hash`: bytea not null unique. Hash a cryptographically random 256-bit opaque guest token with SHA-256 in the application; store only the hash and never log or persist the raw token. Browser clients receive it through an HttpOnly, SameSite=Lax cookie (Secure in production); non-browser clients may use an Authorization bearer header. Do not expose the internal UUID as a bearer credential.
 - `user_id`: UUID nullable, reserved for the future authentication milestone. Add its foreign key when the users table and identity lifecycle are defined.
 - `created_at`, `updated_at`: timestamptz, not null.
 - Index the unique token hash for constant-time session lookup. Compare hashes using a constant-time comparison where comparison occurs in application code.
@@ -82,12 +82,12 @@
 - Preserve book IDs as strings. Preserve existing `price` semantics during a compatibility transition; introduce an explicit `priceAmount`/unit contract deliberately rather than silently changing the API.
 - Category filtering should join/filter on category identity or slug. Search should cover title, author name, and tag name. Add indexes based on measured query plans; for larger Persian text search, evaluate PostgreSQL trigram/full-text capabilities with language-aware normalization before choosing a search strategy.
 - The current endpoint returns all matching books. Pagination is a separate API contract change and should be introduced with explicit defaults/limits.
-- Chat history reads should query `chat_messages` by `session_id` ordered by `id`. Enforce session ownership after authentication is introduced; until then the existing session-ID-only API remains a prototype security limitation.
+- Chat history reads query `chat_messages` by the session resolved from the bearer-token hash and order by `id`. The token hash is the guest ownership mechanism until authenticated identity is introduced. Session deletion is scoped by token hash.
 
 ## Transactions and consistency
 
 - Creating a chat turn: begin transaction; create session if absent; append user message; append assistant reply; update session `updated_at`; commit. Return only after commit. A failed assistant generation/write must not leave a half-turn unless the product explicitly chooses to persist failed/pending turns.
-- Catalogue seed: run as a migration or idempotent seed with stable IDs and conflict handling. Do not overwrite operator-managed catalogue values on every application startup.
+- Catalogue seed: run only through the explicit `npm run seed:catalogue` command. It uses deterministic UUIDv5 IDs, one transaction, and insert-only conflict handling; it never runs automatically at server startup or overwrites operator-managed values.
 - Future checkout: one transaction must validate/reserve inventory and create order/order items. Use row locks or atomic conditional updates, unique idempotency keys, and immutable item price snapshots.
 
 ## Migration and deployment approach
@@ -108,13 +108,13 @@ These decisions are approved by the project owner and supersede the earlier open
 1. **Currency:** integer Toman is the canonical price unit for the current product. Rial conversion and multi-currency are out of scope until a concrete requirement exists. Keep the unit explicit in API documentation and derive display formatting.
 2. **Authorship and classification:** books may have multiple authors and multiple categories. Use `book_authors` and `book_categories` many-to-many join tables. Existing fixture records remain one author/category each during seed.
 3. **Chat retention and deletion:** retain guest chat until the guest explicitly deletes the session or a future documented retention policy is adopted. The schema must support session deletion with cascading message deletion. Defer export until authenticated identity and a reliable data-export workflow exist. No arbitrary automatic expiry is introduced in this milestone.
-4. **Guest sessions and security:** guest chat is supported. Generate a cryptographically secure 256-bit opaque bearer token, return it to the client once, store only its SHA-256 hash, and never use a guessable/internal UUID as authorization. Treat possession of the token as access to that guest session; do not log it. Add rate limiting and a deletion operation scoped by token hash as part of chat persistence/API work. Session ownership must be reworked when authentication is introduced.
+4. **Guest sessions and security:** guest chat is supported. Generate a cryptographically secure 256-bit opaque bearer token, store only its SHA-256 hash, and never use a guessable/internal UUID as authorization. Browser clients receive the credential through an HttpOnly cookie; API clients may use the Bearer header. Treat possession of the token as access to that guest session; do not log it. Add rate limiting and deletion scoped by token hash. Session ownership must be reworked when authentication is introduced.
 5. **Commerce scope:** inventory, carts, checkout, orders, payments, and stock reservation are explicitly excluded from Sprint 2. Do not create speculative commerce tables.
 6. **Hosting:** keep PostgreSQL provider-neutral. Use environment-based connection configuration for local development and CI. Do not provision or select a production provider until region, traffic, budget, backup, data-residency, and RPO/RTO requirements are known.
 
 ## Implementation status
 
-The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are implemented in PR #13. Durable guest chat is in progress on PR #14, including hashed bearer tokens, atomic turn writes, session history/deletion, and rate limiting. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
+The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are implemented in PR #13. Durable guest chat is implemented in PR #14, including hashed bearer tokens, atomic turn writes, session history/deletion, browser cookie integration, and rate limiting. Provider-neutral backup/restore requirements are documented in DATABASE_OPERATIONS.md; provider-specific automation and RPO/RTO remain open. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
 
 ## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
 
