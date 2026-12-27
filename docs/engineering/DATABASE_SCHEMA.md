@@ -1,6 +1,6 @@
 # Proposed Database Schema
 
-**Status: design proposal, not implemented.** This document records the proposed PostgreSQL model for review before persistence code or migrations are added.
+**Status: core schema implemented by PR #11.** The initial migration is `backend/migrations/1798362000000_create_core_schema.js`. Catalogue seed, repositories, and durable chat remain separate implementation milestones.
 
 ## Discovery findings
 
@@ -112,9 +112,9 @@ These decisions are approved by the project owner and supersede the earlier open
 5. **Commerce scope:** inventory, carts, checkout, orders, payments, and stock reservation are explicitly excluded from Sprint 2. Do not create speculative commerce tables.
 6. **Hosting:** keep PostgreSQL provider-neutral. Use environment-based connection configuration for local development and CI. Do not provision or select a production provider until region, traffic, budget, backup, data-residency, and RPO/RTO requirements are known.
 
-## Implementation gate
+## Implementation status
 
-The six business/design decisions above are approved. Sprint 2 may now begin PostgreSQL persistence implementation, while production provider selection and all commerce schemas remain deferred. Implement in small reviewable PRs and preserve existing API compatibility unless an intentional contract change is documented.
+The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book idempotent seed, catalogue repositories, and durable guest chat remain separate reviewable PRs. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
 
 ## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
 
