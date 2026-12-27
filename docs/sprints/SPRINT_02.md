@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: In progress (PostgreSQL foundation merged; core schema migration underway).** PR #9 and PR #10 are merged with passing PR-head and post-merge CI. The next implementation branch is `feat/postgres-schema-migrations`.
+**Status: In progress (PR #11 open; fixing migration-directory discovery before merge).** PR #9 and PR #10 are merged with passing PR-head and post-merge CI.
 
 ## Objective
 Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
@@ -55,7 +55,7 @@ Select a durable persistence architecture based on observed data and operational
 - PR #9 merged on 2026-12-27: [PR #9](https://github.com/Sinamou3avi/ketabchat-workspace/pull/9), squash merge commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`. PR-head Actions [run 52084011508](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084011508) passed; post-merge `main` Actions [run 52084219147](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084219147) passed. Both completed dependency installation, backend tests, and Docker image build. PR #9 was documentation/schema approval only; persistence code starts in the following branch.
 
 - PR #10 merged on 2026-12-27: [PR #10](https://github.com/Sinamou3avi/ketabchat-workspace/pull/10), squash merge commit `d3523f256670f1fb3b7c42bba6f34657084e9663`. Latest PR-head Actions [run 52085118858](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085118858) and post-merge Actions [run 52085216214](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085216214) both passed. They verified PostgreSQL startup, clean `npm ci`, migration CLI availability, backend tests with live database connectivity, and Docker image build.
-- The next branch `feat/postgres-schema-migrations` adds the first core schema migration and up/down/re-apply integration test; PR #11 has not yet been opened.
+- PR #11 is open: [PR #11](https://github.com/Sinamou3avi/ketabchat-workspace/pull/11), branch `feat/postgres-schema-migrations`. Actions [run 52085571658](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085571658) failed because node-pg-migrate treated `backend/migrations/README.md` as a migration module. The migration documentation is being moved to `docs/engineering/DATABASE_MIGRATIONS.md`; a fresh CI run on the updated head is required.
 
 ## Remaining deferred decisions and risks
 - Production provider, region, budget, availability target, data residency, backup policy, RPO, and RTO remain undecided.
@@ -73,7 +73,7 @@ Select a durable persistence architecture based on observed data and operational
 - Operational backup and restore plan documented.
 
 ## Next task
-Complete and review `feat/postgres-schema-migrations`, then open PR #11. Verify migration up/down/re-apply against PostgreSQL and Docker build on the latest PR head before merging. Keep the six-book seed as a separate PR; do not select a production provider or add commerce tables.
+Verify the migration-directory fix on PR #11. Run migration up/down/re-apply against PostgreSQL and confirm Docker build passes on the latest PR head before merging. Keep the six-book seed as a separate PR; do not select a production provider or add commerce tables.
 
 ## Hosting and operational cost snapshot (2026-12-25)
 
