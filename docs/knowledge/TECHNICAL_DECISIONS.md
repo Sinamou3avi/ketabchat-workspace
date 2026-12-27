@@ -46,6 +46,12 @@
 - Use `pg` 8.23.1 and a lazy, bounded pool with a default maximum of 10 and hard maximum of 20 connections. Configure idle/connection timeouts and optional TLS through environment variables.
 - Keep migrations as explicit release commands; never run them automatically during application startup.
 
+## Catalogue seed strategy (2026-12-27)
+- Seed the six canonical fixture books through an explicit CLI command, never automatically during server startup.
+- Use UUIDv5 identifiers for seeded authors, categories, and tags with fixed namespace `c2f0f3a6-6b3b-4c92-8f1e-1e1f4d0b9a21` and name format `ketabchat:{kind}:{value}`. Do not change the namespace after these IDs are persisted.
+- Seed in one transaction using insert-only `ON CONFLICT DO NOTHING` operations. Do not update or delete existing catalogue values; add only missing records and relationships.
+- Preserve fixture book IDs as strings, map integer `price` to `price_amount` in Toman, and do not persist the display-only `priceFormatted` field.
+
 ## Pending
 
 ## Accepted Sprint 2 business rules (2026-12-27)
