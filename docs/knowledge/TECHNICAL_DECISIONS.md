@@ -52,16 +52,18 @@
 - Seed in one transaction using insert-only `ON CONFLICT DO NOTHING` operations. Do not update or delete existing catalogue values; add only missing records and relationships.
 - Preserve fixture book IDs as strings, map integer `price` to `price_amount` in Toman, and do not persist the display-only `priceFormatted` field.
 
-## Catalogue seed strategy (2026-12-27)
-- Seed the six canonical fixture books through an explicit CLI command, never automatically during server startup.
-- Use UUIDv5 identifiers for seeded authors, categories, and tags with fixed namespace `c2f0f3a6-6b3b-4c92-8f1e-1e1f4d0b9a21` and name format `ketabchat:{kind}:{value}`. Do not change the namespace after these IDs are persisted.
-- Seed in one transaction using insert-only `ON CONFLICT DO NOTHING` operations. Do not update or delete existing catalogue values; add only missing records and relationships.
-- Preserve fixture book IDs as strings, map integer `price` to `price_amount` in Toman, and do not persist the display-only `priceFormatted` field.
 
 ## Catalogue API compatibility (2026-12-27)
 - Move book and category reads behind PostgreSQL repository functions; keep existing response envelopes and legacy fields (`id`, `author`, `price`, `priceFormatted`, `category`, `pages`, `tags`).
 - Derive `priceFormatted` from integer Toman at the API boundary; never persist the formatted string. Keep `price` as a JSON number during this compatibility phase.
 - Expose plural `authors` and `categories` arrays in addition to the legacy first-item `author` and `category` fields. Filter by any linked category and search title, author names, and tags.
+
+## Durable guest chat strategy (2026-12-27)
+- Generate a 256-bit opaque base64url bearer token for each guest session. Store only SHA-256(token) as a 32-byte bytea value; never log or persist the raw token. The internal session UUID is not a credential and is not returned.
+- Browser clients receive the bearer token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Refresh its one-year expiry on active history/message requests. Non-browser clients may use the Authorization: Bearer header.
+- Persist each user/assistant turn in one PostgreSQL transaction, locking an existing session while appending messages. Order history by the message identity column.
+- Expose history and explicit session deletion endpoints. Session deletion cascades to messages; new-chat UI confirms deletion before invoking it. No automatic data-retention cleanup is introduced.
+- Apply a 20-request-per-minute per-IP in-process limiter to chat message writes. This is a basic single-instance guard; a shared store is required before horizontally scaling.
 
 ## Pending
 

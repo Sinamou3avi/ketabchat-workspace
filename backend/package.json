@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test --test-concurrency=1 test/config.test.js test/db-config.test.js test/database.test.js test/migrations.test.js test/server.test.js",
+    "test": "node --test --test-concurrency=1 test/config.test.js test/db-config.test.js test/chat-rate-limit.test.js test/database.test.js test/migrations.test.js test/server.test.js",
     "migrate": "node-pg-migrate",
     "migrate:up": "node-pg-migrate up -m migrations",
     "migrate:down": "node-pg-migrate down -m migrations",

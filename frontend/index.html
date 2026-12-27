@@ -180,13 +180,22 @@
       font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px;
       color: rgba(255,255,255,0.4); margin-bottom: 0.6rem;
     }
+    .history-row { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.35rem; }
     .history-item {
-      padding: 0.7rem 0.9rem; border-radius: 10px; font-size: 0.9rem;
+      flex: 1; min-width: 0; width: 100%; padding: 0.7rem 0.9rem; border: 0;
+      border-radius: 10px; font-size: 0.9rem; font-family: inherit; text-align: right;
       color: rgba(255,255,255,0.7); cursor: pointer; transition: background 0.2s;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .history-item:hover, .history-item.active {
       background: rgba(255,255,255,0.08); color: #fff;
     }
+    .history-delete {
+      color: rgba(255,255,255,0.4); padding: 0.35rem 0.55rem; border-radius: 8px;
+      font-size: 1rem; line-height: 1;
+    }
+    .history-delete:hover { color: #fff; background: rgba(255,255,255,0.1); }
+    .history-empty { color: rgba(255,255,255,0.35); font-size: 0.82rem; padding: 0.5rem 0.9rem; }
 
     .chat-main {
       padding: 2rem 2.5rem; display: flex; flex-direction: column;
@@ -394,9 +403,7 @@
             <button class="btn-new" onclick="newChat()">+ گفت‌وگوی جدید</button>
             <div>
               <h4>گفت‌وگوهای اخیر</h4>
-              <div class="history-item active">پیشنهاد کتاب برای شروع</div>
-              <div class="history-item">خلاصه یک کتاب</div>
-              <div class="history-item">کتاب‌های توسعه فردی</div>
+              <div id="chatHistoryStatus" class="history-empty">گفت‌وگوی فعلی پس از ارسال پیام روی سرور ذخیره می‌شود.</div>
             </div>
           </aside>
           <div class="chat-main">
@@ -478,7 +485,11 @@
 
   <script>
     const API = '/api';
-    let sessionId = localStorage.getItem('ketabchat_session') || null;
+    let hasActiveChat = false;
+    // The prototype's old sessionId was not an authorization credential.
+    localStorage.removeItem('ketabchat_session');
+    localStorage.removeItem('ketabchat_session_token');
+    localStorage.removeItem('ketabchat_sessions');
     let currentCategory = 'همه';
 
     // Sticky header
@@ -591,13 +602,75 @@
       }
     }
 
-    // Chat
-    function newChat() {
-      sessionId = null;
-      localStorage.removeItem('ketabchat_session');
-      document.getElementById('chatMessages').style.display = 'none';
-      document.getElementById('chatMessages').innerHTML = '';
-      document.getElementById('chatEmpty').style.display = 'flex';
+    // Durable guest chat. The bearer credential is an HttpOnly cookie.
+    function renderChatStatus() {
+      const status = document.getElementById('chatHistoryStatus');
+      status.textContent = hasActiveChat
+        ? 'گفت‌وگوی فعلی روی سرور ذخیره شده است.'
+        : 'گفت‌وگوی فعلی پس از ارسال پیام روی سرور ذخیره می‌شود.';
+    }
+
+    function renderChatMessages(messages) {
+      const empty = document.getElementById('chatEmpty');
+      const messagesEl = document.getElementById('chatMessages');
+      messagesEl.innerHTML = '';
+
+      if (!messages.length) {
+        messagesEl.style.display = 'none';
+        empty.style.display = 'flex';
+        return;
+      }
+
+      empty.style.display = 'none';
+      messagesEl.style.display = 'flex';
+      messages.forEach(message => {
+        const item = document.createElement('div');
+        item.className = `chat-msg ${message.role === 'user' ? 'user' : 'assistant'}`;
+        item.textContent = message.content;
+        messagesEl.appendChild(item);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function loadChatHistory() {
+      try {
+        const response = await fetch(`${API}/chat/history`);
+        if (response.status === 401 || response.status === 404) {
+          hasActiveChat = false;
+          renderChatMessages([]);
+          renderChatStatus();
+          return;
+        }
+        const json = await response.json();
+        if (!response.ok || !json.success) throw new Error('گفت‌وگو در دسترس نیست');
+        hasActiveChat = true;
+        renderChatMessages(json.data);
+        renderChatStatus();
+      } catch (error) {
+        const messagesEl = document.getElementById('chatMessages');
+        messagesEl.style.display = 'flex';
+        messagesEl.innerHTML = '';
+        const item = document.createElement('div');
+        item.className = 'chat-msg assistant';
+        item.textContent = 'بارگذاری گفت‌وگو ممکن نشد. اتصال را بررسی کنید.';
+        messagesEl.appendChild(item);
+      }
+    }
+
+    async function newChat() {
+      if (hasActiveChat) {
+        if (!confirm('گفت‌وگوی فعلی و پیام‌های آن برای همیشه حذف می‌شوند. ادامه می‌دهید؟')) return;
+        try {
+          const response = await fetch(`${API}/chat/session`, { method: 'DELETE' });
+          if (!response.ok) throw new Error('حذف گفت‌وگو انجام نشد');
+        } catch (error) {
+          alert('حذف گفت‌وگو انجام نشد. دوباره تلاش کنید.');
+          return;
+        }
+      }
+      hasActiveChat = false;
+      renderChatMessages([]);
+      renderChatStatus();
     }
 
     function sendSuggestion(text) {
@@ -610,47 +683,39 @@
       const message = input.value.trim();
       if (!message) return;
 
-      const empty = document.getElementById('chatEmpty');
-      const messagesEl = document.getElementById('chatMessages');
-      empty.style.display = 'none';
-      messagesEl.style.display = 'flex';
-
-      // Add user message
-      messagesEl.innerHTML += `<div class="chat-msg user">${escapeHtml(message)}</div>`;
-      input.value = '';
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-
       const sendBtn = document.getElementById('sendBtn');
       sendBtn.disabled = true;
+      input.value = '';
 
       try {
-        const res = await fetch(`${API}/chat`, {
+        const response = await fetch(`${API}/chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, sessionId })
+          body: JSON.stringify({ message })
         });
-        const json = await res.json();
-        if (json.success) {
-          sessionId = json.sessionId;
-          localStorage.setItem('ketabchat_session', sessionId);
-          messagesEl.innerHTML += `<div class="chat-msg assistant">${escapeHtml(json.reply)}</div>`;
-          messagesEl.scrollTop = messagesEl.scrollHeight;
-        }
-      } catch (e) {
-        messagesEl.innerHTML += `<div class="chat-msg assistant">متأسفم، الان نمی‌تونم پاسخ بدم. سرور رو چک کن.</div>`;
+        const json = await response.json();
+        if (!response.ok || !json.success) throw new Error(json.message || 'ارسال پیام ناموفق بود');
+
+        hasActiveChat = true;
+        renderChatMessages(json.history);
+        renderChatStatus();
+      } catch (error) {
+        const empty = document.getElementById('chatEmpty');
+        const messagesEl = document.getElementById('chatMessages');
+        empty.style.display = 'none';
+        messagesEl.style.display = 'flex';
+        const item = document.createElement('div');
+        item.className = 'chat-msg assistant';
+        item.textContent = 'متأسفم، الان نمی‌تونم پاسخ بدم. سرور رو چک کن.';
+        messagesEl.appendChild(item);
+      } finally {
+        sendBtn.disabled = false;
       }
-      sendBtn.disabled = false;
     }
 
     document.getElementById('chatInput').addEventListener('keyup', e => {
       if (e.key === 'Enter') sendMessage();
     });
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
 
     function handleLogin() {
       const phone = document.getElementById('phone').value.trim();
@@ -661,6 +726,8 @@
     // Init
     loadBooks();
     loadCategories();
+    renderChatStatus();
+    loadChatHistory();
   </script>
 </body>
 </html>
