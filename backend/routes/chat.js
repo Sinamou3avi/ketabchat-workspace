@@ -6,7 +6,14 @@ const chatRepository = require('../repositories/chatRepository');
 const createChatRateLimiter = require('../middleware/chatRateLimit');
 
 const router = express.Router();
-
+const SESSION_COOKIE = 'ketabchat_session';
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/api/chat',
+  maxAge: 10 * 365 * 24 * 60 * 60 * 1000
+};
 
 function parseBearerToken(req) {
   const authorization = req.get('authorization');
@@ -140,6 +147,7 @@ router.get('/history', async (req, res, next) => {
     if (history === null) {
       return res.status(404).json({ success: false, message: 'گفت‌وگو پیدا نشد' });
     }
+    if (parsed.source === 'cookie') res.cookie(SESSION_COOKIE, parsed.token, SESSION_COOKIE_OPTIONS);
     return res.json({ success: true, data: history });
   } catch (error) {
     return next(error);
