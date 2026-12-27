@@ -3,7 +3,7 @@
 ## Current status
 - Sprint 1: completed.
 - Sprint 2, Persistence and Backend Core: completed. PRs #9–#15 are merged with PR-head and post-merge CI passing.
-- Current main: 14e6b7461d14e2b91929f32efde8ebfceda8aa1c.
+- Latest implementation merge: 14e6b7461d14e2b91929f32efde8ebfceda8aa1c. Sprint 2 documentation closeout merged in PR #16 as 0e3ab061046eec8cf89bb8dfc4c0bfeb1650a36f; PR-head Actions 52089303356 and post-merge Actions 52089421682 passed.
 - Working repository: https://github.com/Sinamou3avi/ketabchat-workspace
 - Original repository: https://github.com/Sinamou3avi/ketabchat-full (strictly read-only; never modify it).
 - Next: Sprint 3, Authentication and Authorization. Discovery and threat modelling first; no implementation until requirements are approved.
@@ -16,6 +16,7 @@
 - PR #13 merge 076213a5e4d5bc3b1144cb53244f550e62a40432; PR-head CI 52087046731 and post-merge CI 52087147058 passed.
 - PR #14 merge 962956bf9fff024599bd4ca296f0ba637ee5bcf0; PR-head CI 52088191081 and post-merge CI 52088282762 passed.
 - PR #15 merge 14e6b7461d14e2b91929f32efde8ebfceda8aa1c; latest PR-head CI 52088893686 passed on be7d05a3ada3e2129f129df5d265302f3c9032f4; post-merge CI 52089003103 passed. The suite verifies that guest chat history survives backend process restart and the same session can continue.
+- PR #16: Sprint 2 documentation closeout and Sprint 3 discovery plan; merge 0e3ab061046eec8cf89bb8dfc4c0bfeb1650a36f; PR-head Actions 52089303356 and post-merge Actions 52089421682 passed.
 
 ## Implemented architecture
 - Node.js 20, Express 4, PostgreSQL, node-postgres, node-pg-migrate, bounded pool.
