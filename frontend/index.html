@@ -403,7 +403,7 @@
             <button class="btn-new" onclick="newChat()">+ گفت‌وگوی جدید</button>
             <div>
               <h4>گفت‌وگوهای اخیر</h4>
-              <div id="chatHistoryList"></div>
+              <div id="chatHistoryStatus" class="history-empty">گفت‌وگوی فعلی پس از ارسال پیام روی سرور ذخیره می‌شود.</div>
             </div>
           </aside>
           <div class="chat-main">
@@ -485,18 +485,11 @@
 
   <script>
     const API = '/api';
-    let currentSessionToken = localStorage.getItem('ketabchat_session_token') || null;
-    let chatSessions = [];
-    try {
-      const storedSessions = JSON.parse(localStorage.getItem('ketabchat_sessions') || '[]');
-      chatSessions = Array.isArray(storedSessions)
-        ? storedSessions.filter(session => session && typeof session.token === 'string')
-        : [];
-    } catch {
-      chatSessions = [];
-    }
+    let hasActiveChat = false;
     // The prototype's old sessionId was not an authorization credential.
     localStorage.removeItem('ketabchat_session');
+    localStorage.removeItem('ketabchat_session_token');
+    localStorage.removeItem('ketabchat_sessions');
     let currentCategory = 'همه';
 
     // Sticky header
@@ -609,66 +602,12 @@
       }
     }
 
-    // Durable guest chat
-    function persistChatSessions() {
-      localStorage.setItem('ketabchat_sessions', JSON.stringify(chatSessions));
-    }
-
-    function renderChatSessions() {
-      const list = document.getElementById('chatHistoryList');
-      list.innerHTML = '';
-
-      if (!chatSessions.length) {
-        const empty = document.createElement('div');
-        empty.className = 'history-empty';
-        empty.textContent = 'گفت‌وگویی ذخیره نشده است';
-        list.appendChild(empty);
-        return;
-      }
-
-      [...chatSessions]
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-        .forEach(session => {
-          const row = document.createElement('div');
-          row.className = 'history-row';
-
-          const select = document.createElement('button');
-          select.type = 'button';
-          select.className = `history-item${session.token === currentSessionToken ? ' active' : ''}`;
-          select.textContent = session.title || 'گفت‌وگوی جدید';
-          select.addEventListener('click', () => selectChatSession(session.token));
-
-          const remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'history-delete';
-          remove.textContent = '×';
-          remove.setAttribute('aria-label', 'حذف گفت‌وگو');
-          remove.title = 'حذف گفت‌وگو';
-          remove.addEventListener('click', event => {
-            event.stopPropagation();
-            deleteChatSession(session.token);
-          });
-
-          row.append(select, remove);
-          list.appendChild(row);
-        });
-    }
-
-    function saveChatSession(token, firstMessage) {
-      const existing = chatSessions.find(session => session.token === token);
-      if (existing) {
-        existing.updatedAt = Date.now();
-      } else {
-        chatSessions.push({
-          token,
-          title: firstMessage.slice(0, 38),
-          updatedAt: Date.now()
-        });
-      }
-      currentSessionToken = token;
-      localStorage.setItem('ketabchat_session_token', token);
-      persistChatSessions();
-      renderChatSessions();
+    // Durable guest chat. The bearer credential is an HttpOnly cookie.
+    function renderChatStatus() {
+      const status = document.getElementById('chatHistoryStatus');
+      status.textContent = hasActiveChat
+        ? 'گفت‌وگوی فعلی روی سرور ذخیره شده است.'
+        : 'گفت‌وگوی فعلی پس از ارسال پیام روی سرور ذخیره می‌شود.';
     }
 
     function renderChatMessages(messages) {
@@ -693,14 +632,20 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    async function loadChatHistory(token) {
+    async function loadChatHistory() {
       try {
-        const response = await fetch(`${API}/chat/history`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await fetch(`${API}/chat/history`);
+        if (response.status === 401 || response.status === 404) {
+          hasActiveChat = false;
+          renderChatMessages([]);
+          renderChatStatus();
+          return;
+        }
         const json = await response.json();
         if (!response.ok || !json.success) throw new Error('گفت‌وگو در دسترس نیست');
+        hasActiveChat = true;
         renderChatMessages(json.data);
+        renderChatStatus();
       } catch (error) {
         const messagesEl = document.getElementById('chatMessages');
         messagesEl.style.display = 'flex';
@@ -712,43 +657,20 @@
       }
     }
 
-    async function selectChatSession(token) {
-      currentSessionToken = token;
-      localStorage.setItem('ketabchat_session_token', token);
-      renderChatSessions();
-      await loadChatHistory(token);
-    }
-
-    async function deleteChatSession(token) {
-      if (!confirm('این گفت‌وگو و پیام‌های آن برای همیشه حذف می‌شوند. ادامه می‌دهید؟')) return;
-
-      try {
-        const response = await fetch(`${API}/chat/session`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const json = await response.json();
-        if (!response.ok || !json.success) throw new Error('حذف گفت‌وگو انجام نشد');
-
-        chatSessions = chatSessions.filter(session => session.token !== token);
-        persistChatSessions();
-        if (currentSessionToken === token) {
-          currentSessionToken = null;
-          localStorage.removeItem('ketabchat_session_token');
-          renderChatMessages([]);
+    async function newChat() {
+      if (hasActiveChat) {
+        if (!confirm('گفت‌وگوی فعلی و پیام‌های آن برای همیشه حذف می‌شوند. ادامه می‌دهید؟')) return;
+        try {
+          const response = await fetch(`${API}/chat/session`, { method: 'DELETE' });
+          if (!response.ok) throw new Error('حذف گفت‌وگو انجام نشد');
+        } catch (error) {
+          alert('حذف گفت‌وگو انجام نشد. دوباره تلاش کنید.');
+          return;
         }
-        renderChatSessions();
-      } catch (error) {
-        alert('حذف گفت‌وگو انجام نشد. دوباره تلاش کنید.');
       }
-    }
-
-    function newChat() {
-      // Starting another conversation does not delete the previous one.
-      currentSessionToken = null;
-      localStorage.removeItem('ketabchat_session_token');
+      hasActiveChat = false;
       renderChatMessages([]);
-      renderChatSessions();
+      renderChatStatus();
     }
 
     function sendSuggestion(text) {
@@ -766,28 +688,17 @@
       input.value = '';
 
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (currentSessionToken) headers.Authorization = `Bearer ${currentSessionToken}`;
-
         const response = await fetch(`${API}/chat`, {
           method: 'POST',
-          headers,
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ message })
         });
         const json = await response.json();
         if (!response.ok || !json.success) throw new Error(json.message || 'ارسال پیام ناموفق بود');
 
-        if (json.sessionToken) {
-          saveChatSession(json.sessionToken, message);
-        } else if (currentSessionToken) {
-          const active = chatSessions.find(session => session.token === currentSessionToken);
-          if (active) {
-            active.updatedAt = Date.now();
-            persistChatSessions();
-            renderChatSessions();
-          }
-        }
+        hasActiveChat = true;
         renderChatMessages(json.history);
+        renderChatStatus();
       } catch (error) {
         const empty = document.getElementById('chatEmpty');
         const messagesEl = document.getElementById('chatMessages');
@@ -815,8 +726,8 @@
     // Init
     loadBooks();
     loadCategories();
-    renderChatSessions();
-    if (currentSessionToken) loadChatHistory(currentSessionToken);
+    renderChatStatus();
+    loadChatHistory();
   </script>
 </body>
 </html>

@@ -148,9 +148,13 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     });
     assert.equal(firstResponse.status, 200);
     const firstBody = await firstResponse.json();
-    firstToken = firstBody.sessionToken;
+    const firstCookie = firstResponse.headers.get('set-cookie') || '';
+    firstToken = /ketabchat_session=([^;]+)/.exec(firstCookie)?.[1];
     assert.match(firstToken, /^[A-Za-z0-9_-]{43}$/);
-    assert.equal(firstBody.sessionId, undefined);
+    assert.match(firstCookie, /HttpOnly/i);
+    assert.match(firstCookie, /SameSite=Lax/i);
+    assert.equal(firstBody.sessionToken, undefined);
+    const firstCookieHeader = `ketabchat_session=${firstToken}`;
     assert.equal(firstBody.history.length, 2);
     assert.equal(firstBody.history[0].role, 'user');
     assert.equal(firstBody.history[1].role, 'assistant');
@@ -169,7 +173,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        Authorization: `Bearer ${firstToken}`
+        Cookie: firstCookieHeader
       },
       body: JSON.stringify({ message: 'یک کتاب پیشنهاد بده' })
     });
@@ -179,7 +183,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     assert.equal(secondTurnBody.history.length, 4);
 
     const firstHistory = await fetch(`${baseUrl}/api/chat/history`, {
-      headers: { Authorization: `Bearer ${firstToken}` }
+      headers: { Cookie: firstCookieHeader }
     });
     assert.equal(firstHistory.status, 200);
     assert.equal((await firstHistory.json()).data.length, 4);
@@ -191,18 +195,20 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     });
     assert.equal(secondSessionResponse.status, 200);
     const secondSessionBody = await secondSessionResponse.json();
-    secondToken = secondSessionBody.sessionToken;
+    const secondCookie = secondSessionResponse.headers.get('set-cookie') || '';
+    secondToken = /ketabchat_session=([^;]+)/.exec(secondCookie)?.[1];
     assert.match(secondToken, /^[A-Za-z0-9_-]{43}$/);
     assert.notEqual(secondToken, firstToken);
+    const secondCookieHeader = `ketabchat_session=${secondToken}`;
     assert.equal(secondSessionBody.history.length, 2);
 
     const firstHistoryAfterSecondSession = await fetch(`${baseUrl}/api/chat/history`, {
-      headers: { Authorization: `Bearer ${firstToken}` }
+      headers: { Cookie: firstCookieHeader }
     });
     assert.equal((await firstHistoryAfterSecondSession.json()).data.length, 4);
 
     const secondHistory = await fetch(`${baseUrl}/api/chat/history`, {
-      headers: { Authorization: `Bearer ${secondToken}` }
+      headers: { Cookie: secondCookieHeader }
     });
     assert.equal((await secondHistory.json()).data.length, 2);
 
@@ -224,7 +230,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     assert.equal(remainingMessages.rows[0].count, 0);
 
     const secondHistoryAfterDelete = await fetch(`${baseUrl}/api/chat/history`, {
-      headers: { Authorization: `Bearer ${secondToken}` }
+      headers: { Cookie: secondCookieHeader }
     });
     assert.equal(secondHistoryAfterDelete.status, 200);
     assert.equal((await secondHistoryAfterDelete.json()).data.length, 2);
@@ -233,7 +239,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
       if (!token) continue;
       await fetch(`${baseUrl}/api/chat/session`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Cookie: `ketabchat_session=${token}` }
       });
     }
   }

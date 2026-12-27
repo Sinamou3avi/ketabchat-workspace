@@ -10,18 +10,34 @@ const router = express.Router();
 
 function parseBearerToken(req) {
   const authorization = req.get('authorization');
-  if (authorization === undefined) return { token: null, invalid: false };
+  let token;
+  let source = 'cookie';
 
-  const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization);
-  if (!match) return { token: null, invalid: true };
+  if (authorization !== undefined) {
+    const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization);
+    if (!match) return { token: null, invalid: true };
+    token = match[1];
+    source = 'header';
+  } else {
+    const cookie = (req.headers.cookie || '')
+      .split(';')
+      .map(part => part.trim())
+      .find(part => part.startsWith(`${SESSION_COOKIE}=`));
+    if (!cookie) return { token: null, invalid: false, source };
+    try {
+      token = decodeURIComponent(cookie.slice(SESSION_COOKIE.length + 1));
+    } catch {
+      return { token: null, invalid: true };
+    }
+  }
 
-  const token = match[1];
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return { token: null, invalid: true };
   const decoded = Buffer.from(token, 'base64url');
   if (decoded.length !== 32 || decoded.toString('base64url') !== token) {
     return { token: null, invalid: true };
   }
 
-  return { token, invalid: false };
+  return { token, invalid: false, source };
 }
 
 function hashBearerToken(token) {
@@ -103,9 +119,10 @@ router.post('/', createChatRateLimiter(), async (req, res, next) => {
     await client.query('COMMIT');
     transactionOpen = false;
 
-    const response = { success: true, reply, history };
-    if (isNewSession) response.sessionToken = token;
-    return res.json(response);
+    if (isNewSession || parsed.source === 'cookie') {
+      res.cookie(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
+    }
+    return res.json({ success: true, reply, history });
   } catch (error) {
     if (transactionOpen && client) await client.query('ROLLBACK').catch(() => {});
     return next(error);
@@ -138,6 +155,12 @@ router.delete('/session', async (req, res, next) => {
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'گفت‌وگو پیدا نشد' });
     }
+    res.clearCookie(SESSION_COOKIE, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api/chat'
+    });
     return res.json({ success: true });
   } catch (error) {
     return next(error);
