@@ -23,7 +23,7 @@
 
 ### PostgreSQL محلی برای تست
 
-برای اجرای دیتابیس تست، دستور `docker compose --profile test up -d postgres-test` را اجرا کنید. سپس از پوشه `backend`، دستور `npm ci` و بعد `npm test` را با `DATABASE_URL` موجود در `.env.example` اجرا کنید. برای خاموش کردن دیتابیس تست از ریشه مخزن `docker compose --profile test down` را اجرا کنید. سرویس PostgreSQL در پروفایل `test` جدا از سرویس برنامه است و هیچ تنظیم production را انتخاب نمی‌کند.
+برای اجرای دیتابیس تست، دستور `docker compose --profile test up -d --wait postgres-test` را اجرا کنید. سپس از پوشه `backend`، دستور `npm ci` و بعد `DATABASE_URL=postgres://ketabchat:ketabchat_test@localhost:5433/ketabchat_test npm test` را اجرا کنید. مقدار اتصال نمونه در `.env.example` نیز ثبت شده است. برای خاموش کردن دیتابیس تست از ریشه مخزن `docker compose --profile test down` را اجرا کنید. سرویس PostgreSQL در پروفایل `test` جدا از سرویس برنامه است و هیچ تنظیم production را انتخاب نمی‌کند.
 
 این تنظیمات صرفاً مسیر جایگزین توسعه محلی هستند و به معنی انتخاب پلتفرم یا معماری استقرار production نیستند.
 
