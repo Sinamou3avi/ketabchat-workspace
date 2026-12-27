@@ -1,6 +1,6 @@
 # Proposed Database Schema
 
-**Status: core schema and six-book seed implemented by PRs #11 and #12.** The initial migration is `backend/migrations/1798362000000_create_core_schema.js`; the insert-only seed is `backend/scripts/seed-catalogue.js`. Database-backed catalogue repositories and API compatibility are in progress on PR #13; durable chat remains separate.
+**Status: core schema, six-book seed, and database-backed catalogue reads implemented by PRs #11–#13.** Durable guest chat is being implemented on PR #14 using the existing chat tables; the production database provider remains undecided.
 
 ## Discovery findings
 
@@ -114,7 +114,7 @@ These decisions are approved by the project owner and supersede the earlier open
 
 ## Implementation status
 
-The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are being implemented in PR #13. Durable guest chat remains a separate milestone. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
+The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are implemented in PR #13. Durable guest chat is in progress on PR #14, including hashed bearer tokens, atomic turn writes, session history/deletion, and rate limiting. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
 
 ## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
 
