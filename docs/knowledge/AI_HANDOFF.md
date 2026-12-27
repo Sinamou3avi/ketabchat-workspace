@@ -3,7 +3,7 @@
 ## Current status
 - Sprint 1 (foundation and CI): completed.
 - Current sprint: Sprint 2 (persistence and backend core), in progress.
-- Sprint 2 milestone: source/data discovery complete; PostgreSQL recommendation and schema proposal documented; awaiting design review. No persistence implementation exists yet.
+- Sprint 2 milestone: PostgreSQL schema proposal merged in PR #7; six business/design decisions approved by the project owner on 2026-12-27. Persistence implementation has NOT started.
 - Working repository: `Sinamou3avi/ketabchat-workspace`.
 - Original source: `Sinamou3avi/ketabchat-full` (strictly read-only; never modify).
 - Sprint 0 PR #1: merged.
@@ -13,6 +13,7 @@
 - PR #5: merged; merge commit `cb6dd8af6b5fb41e040fe7b62c69530b13f380bb`. CI run [51782557669](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51782557669) passed with 14 tests and a successful Docker image build.
 - PR #6: merged; merge commit `651c4a84c203c6a059da60e7c1c56d6be9b6db2c`. Sprint 1 closeout documentation.
 - PR #7: merged on 2026-12-25. [PR #7](https://github.com/Sinamou3avi/ketabchat-workspace/pull/7), merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`. PR-head CI [run 51783265476](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783265476) passed on head `f4cdbfd0615786a7ce651066b38a575436273517`; Backend tests, dependency installation, test suite, and Docker image build all succeeded. Post-merge `main` CI [run 51783844637](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783844637) also passed on merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`, including the test and Docker build steps. PR #7 was documentation/design only; no persistence implementation was introduced.
+- PR #8: merged on 2026-12-27. [PR #8](https://github.com/Sinamou3avi/ketabchat-workspace/pull/8), squash merge commit `29720a308a34eb3177d16cf638122b8e4ffc3be7`. Actions run [51784041432](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51784041432) passed; Backend tests job completed successfully, including dependency installation, test execution, and Docker image build. PR #8 was documentation-only.
 - The original `ketabchat-full` repository has not been modified.
 
 ## Verified architecture and data model
@@ -31,9 +32,14 @@
 - Migration approach: `node-pg-migrate`, versioned migrations run as a release/deploy step.
 - No ORM selected.
 - Production provider, region, plan, SLA, budget, RPO/RTO remain undecided.
-- Proposed schema is in `docs/engineering/DATABASE_SCHEMA.md`. It includes categories, authors, books, tags/book_tags, chat_sessions, and chat_messages. Users, inventory, carts, and orders are explicitly deferred.
-- Preserve book IDs as strings and existing API behaviour. Store price as integer Toman amount; derive display formatting.
+- Approved schema is in `docs/engineering/DATABASE_SCHEMA.md`. It includes categories, authors, books, `book_authors`, `book_categories`, tags/`book_tags`, `chat_sessions`, and `chat_messages`. User identity is deferred; inventory, carts, checkout, orders, and payments are explicitly out of Sprint 2.
+- Preserve book IDs as strings and existing API behaviour. Store integer Toman amounts; no multi-currency or implicit Rial conversion. Derive display formatting.
+- Books have many-to-many authors and categories; seed existing records with their current single author/category associations.
+- Guest chat uses a cryptographically random 256-bit opaque bearer token. Store only SHA-256 token hashes; never expose internal UUIDs as credentials or log raw tokens.
+- Retain guest sessions until explicit deletion or a future approved policy; session deletion cascades to messages. Export is deferred until authenticated identity and export workflows exist.
 - Each chat user/assistant exchange should be written atomically; messages ordered by generated ID.
+- Keep PostgreSQL provider-neutral through environment configuration. Production provider/region/budget/RPO/RTO remain undecided.
+- Inventory, carts, checkout, orders, payments, and stock reservation are out of Sprint 2.
 
 ## Current sprint documents
 - `docs/sprints/SPRINT_02.md`
@@ -42,20 +48,22 @@
 - `docs/knowledge/TECHNICAL_DECISIONS.md`
 
 ## Risks and unresolved design questions
-- Confirm Toman as canonical price unit vs Rial and whether multi-currency is needed.
-- Confirm one author and one category per book.
-- Define chat retention/deletion/export and guest-session authorization.
-- Define inventory locations, stock reservation, and order/payment lifecycle before future commerce schema.
-- Choose provider only after region, traffic, availability, backup/recovery, and cost requirements are known.
+
+- Production provider, region, budget, data residency, availability target, backup strategy, RPO/RTO remain undecided.
+- Authentication and authenticated session ownership are deferred; guest token possession is the interim access mechanism.
+- Inventory, stock reservation, carts, checkout, orders, and payments are future scope and require separate business rules.
 - Frontend book values are interpolated into innerHTML; escaping/sanitization remains necessary before user-managed catalogue data.
 - CORS policy remains broad and needs a deployment-aware policy.
 - An initial npm audit reported one moderate vulnerability; run a fresh audit before targeted remediation.
 
 ## Next actions
-1. Obtain explicit answers/approval for the six schema/business questions in `docs/engineering/DATABASE_SCHEMA.md`.
-2. Do not add database code or migrations before schema/business-rule approval.
-3. After approval, implement PostgreSQL configuration, local test database, migrations, idempotent seed, catalogue repositories, and chat persistence in separate reviewable steps.
-4. Keep original repository read-only and use dedicated branches, meaningful commits, PRs, and verified GitHub Actions.
+
+1. Start PostgreSQL persistence foundation on a dedicated branch: add `pg` configuration and bounded pool, local PostgreSQL test workflow, and `node-pg-migrate` setup using the approved schema.
+2. Implement migrations for authors/categories/books and join tables, tags, chat sessions/messages; preserve current string book IDs and API compatibility.
+3. Add idempotent seed for the six existing catalogue records; no fabricated ISBN/SKU/media/inventory fields.
+4. Implement catalogue repository reads and durable chat with secure guest tokens, session-scoped retrieval/deletion, and atomic user/assistant turn writes.
+5. Add integration tests for migrations, seed idempotency, catalogue filtering/detail, chat isolation, deletion cascade, transaction rollback, and DB failure handling.
+6. Keep production provider choice and commerce features deferred. Use dedicated branches, meaningful commits, PRs, and verified CI. Update handoff/sprint docs after each milestone.
 
 ## Mandatory continuation-prompt rule
 - Every user-facing project progress report, milestone update, sprint closeout, and handoff MUST end with a ready-to-copy continuation prompt for the next ChatGPT session. This is mandatory even if the next step is waiting for user decisions or CI.
@@ -74,12 +82,10 @@ Working repository: https://github.com/Sinamou3avi/ketabchat-workspace
 Original repository: https://github.com/Sinamou3avi/ketabchat-full (strictly read-only; never modify it).
 
 Current sprint: Sprint 2, Persistence and Backend Core.
-Current milestone: PostgreSQL schema proposal and data discovery are merged. Persistence implementation has NOT started.
-PR #7: merged: https://github.com/Sinamou3avi/ketabchat-workspace/pull/7
-Merge commit: b4dc3606c5709e1bfbc5a2ee51100daeeb47c538
-PR-head CI: run 51783265476 passed (tests and Docker image build).
-Post-merge main CI: run 51783844637 passed on the merge commit (tests and Docker image build).
-Current branch for this documentation closeout: docs/sprint-02-pr7-closeout (verify whether its PR has since been opened/merged before proceeding).
+Current state: PostgreSQL schema and six business/design decisions approved on 2026-12-27. Persistence implementation has NOT started.
+PR #7 merged: b4dc3606c5709e1bfbc5a2ee51100daeeb47c538. PR-head CI run 51783265476 and post-merge main CI run 51783844637 passed, including backend tests and Docker image build.
+PR #8 merged: 29720a308a34eb3177d16cf638122b8e4ffc3be7. Actions run 51784041432 passed; Backend tests job, tests, and Docker image build succeeded.
+Current documentation branch: docs/sprint-02-approved-decisions (verify latest PR/branch state before work).
 
 First read:
 - docs/knowledge/AI_HANDOFF.md
@@ -88,19 +94,29 @@ First read:
 - docs/engineering/DATABASE_SCHEMA.md
 - docs/knowledge/TECHNICAL_DECISIONS.md
 
-Next sequence:
-1. Ask the project owner to review and explicitly answer the six open schema/business questions in DATABASE_SCHEMA.md: canonical currency unit and multi-currency need; one-author/one-category assumption; chat retention/deletion/export; guest-session ownership/security; inventory/order/payment rules; production provider/region/budget/RPO/RTO.
-2. Do not implement migrations or persistence until the schema/business rules are approved.
-3. Once approved, begin Sprint 2 implementation in small reviewable PRs: PostgreSQL config/local test DB, migrations, idempotent catalogue seed, catalogue repositories/API compatibility, then durable chat sessions/messages and transaction tests.
-4. Verify GitHub Actions for each PR and update this handoff and sprint docs with exact evidence.
+Approved decisions:
+1. Canonical catalogue price is integer Toman. No multi-currency or implicit Rial conversion.
+2. Books support many-to-many authors and categories via book_authors and book_categories. Seed current fixture with its existing single author/category associations.
+3. Retain guest chat until explicit deletion or a future approved retention policy. Session deletion cascades to messages. Defer export until authenticated identity and export workflow exist.
+4. Guest chat is supported. Generate a cryptographically random 256-bit opaque bearer token; store only SHA-256 hash; never use internal/guessable UUID as authorization. Do not log raw tokens. Add rate limiting and session-scoped deletion.
+5. Inventory, stock reservation, carts, checkout, orders, and payments are OUT of Sprint 2.
+6. Keep PostgreSQL provider-neutral through environment configuration. Production provider, region, budget, data residency, backup, RPO/RTO remain undecided.
 
-Project rules:
-- Make real GitHub changes, not just suggested patches.
-- Use dedicated branches, meaningful commits, PRs, and verified GitHub Actions before merging.
-- Never claim tests, CI, merges, or deployments succeeded without checking evidence.
-- Update AI_HANDOFF.md and relevant sprint docs after every milestone.
-- Every project progress report and handoff must end with a specific ready-to-copy continuation prompt.
-- Keep ketabchat-full read-only.
+Next execution sequence:
+1. Create a dedicated implementation branch from current main.
+2. Add pg configuration and bounded pool, local PostgreSQL test workflow, and node-pg-migrate setup for the approved schema.
+3. Add ordered migrations and an idempotent seed for the six existing books.
+4. Implement catalogue repositories preserving API contracts.
+5. Implement durable guest chat with token hashing, session isolation/deletion, and atomic turn writes.
+6. Add integration tests and verify GitHub Actions before each merge.
+7. Update AI_HANDOFF.md, SPRINT_02.md, ROADMAP.md, and technical decisions with exact commit/CI evidence.
+
+Rules:
+- Never modify ketabchat-full.
+- Make actual GitHub changes through dedicated branches, commits, PRs, and CI verification.
+- Never claim tests, CI, merge, or deployment success without evidence.
+- Do not add commerce features or choose a production provider without explicit future requirements.
+- Every project progress report and handoff must end with a current ready-to-copy continuation prompt.
 ~~~
 
 ## Handoff rules
