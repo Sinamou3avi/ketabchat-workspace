@@ -173,7 +173,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        Cookie: firstCookieHeader
+        Authorization: `Bearer ${firstToken}`
       },
       body: JSON.stringify({ message: 'یک کتاب پیشنهاد بده' })
     });
@@ -186,6 +186,7 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
       headers: { Cookie: firstCookieHeader }
     });
     assert.equal(firstHistory.status, 200);
+    assert.match(firstHistory.headers.get('set-cookie') || '', /HttpOnly/i);
     assert.equal((await firstHistory.json()).data.length, 4);
 
     const secondSessionResponse = await fetch(`${baseUrl}/api/chat`, {
