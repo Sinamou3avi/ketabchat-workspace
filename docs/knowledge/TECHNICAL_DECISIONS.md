@@ -60,10 +60,14 @@
 
 ## Durable guest chat strategy (2026-12-27)
 - Generate a 256-bit opaque base64url bearer token for each guest session. Store only SHA-256(token) as a 32-byte bytea value; never log or persist the raw token. The internal session UUID is not a credential and is not returned.
-- Browser clients receive the bearer token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Refresh its one-year expiry on active history/message requests. Non-browser clients may use the Authorization: Bearer header.
+- Browser clients receive the bearer token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Refresh its one-year expiry on active history/message requests. Non-browser clients may use the Authorization: Bearer header. Cookie expiry does not delete the database session.
 - Persist each user/assistant turn in one PostgreSQL transaction, locking an existing session while appending messages. Order history by the message identity column.
 - Expose history and explicit session deletion endpoints. Session deletion cascades to messages; new-chat UI confirms deletion before invoking it. No automatic data-retention cleanup is introduced.
 - Apply a 20-request-per-minute per-IP in-process limiter to chat message writes. This is a basic single-instance guard; a shared store is required before horizontally scaling.
+
+## Provider-neutral backup/restore baseline (2026-12-27)
+- Documented an operational baseline in docs/engineering/DATABASE_OPERATIONS.md: managed backups/PITR when a provider is selected, encrypted off-provider logical exports, isolated restore validation, and quarterly restore drills.
+- Provider, region, backup retention, encryption-key service, budget, RPO, and RTO remain undecided. No backup automation or production SLA is claimed.
 
 ## Pending
 

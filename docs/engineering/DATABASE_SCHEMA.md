@@ -1,6 +1,6 @@
 # Proposed Database Schema
 
-**Status: core schema, six-book seed, and database-backed catalogue reads implemented by PRs #11–#13.** Durable guest chat is being implemented on PR #14 using the existing chat tables; the production database provider remains undecided.
+**Status: Sprint 2 persistence implementation merged through PR #14.** The core schema, insert-only six-book seed, PostgreSQL-backed catalogue reads, and durable guest chat are implemented. Provider-specific backup automation and RPO/RTO remain undecided; see [DATABASE_OPERATIONS.md](DATABASE_OPERATIONS.md).
 
 ## Discovery findings
 
@@ -114,7 +114,7 @@ These decisions are approved by the project owner and supersede the earlier open
 
 ## Implementation status
 
-The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are implemented in PR #13. Durable guest chat is in progress on PR #14, including hashed bearer tokens, atomic turn writes, session history/deletion, and rate limiting. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
+The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are implemented in PR #13. Durable guest chat is implemented in PR #14, including hashed bearer tokens, atomic turn writes, session history/deletion, browser cookie integration, and rate limiting. Provider-neutral backup/restore requirements are documented in DATABASE_OPERATIONS.md; provider-specific automation and RPO/RTO remain open. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
 
 ## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
 

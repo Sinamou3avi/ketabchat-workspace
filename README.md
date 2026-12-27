@@ -9,7 +9,7 @@
 
 ## اجرای محلی با Node.js
 
-از پوشه `backend`، وابستگی‌ها را با `npm ci` نصب کنید. برای فعال شدن API کاتالوگ و گفت‌وگو، ابتدا `DATABASE_URL` را تنظیم کنید، سپس `npm run migrate:up` و `npm run seed:catalogue` را اجرا کنید و در پایان با `npm start` سرور را بالا بیاورید. تاریخچه گفت‌وگو در PostgreSQL ذخیره می‌شود؛ مرورگر از cookie امن HttpOnly استفاده می‌کند و حذف گفت‌وگو فقط با تأیید کاربر انجام می‌شود. سپس [http://localhost:3001](http://localhost:3001) را باز کنید. راه‌اندازی PostgreSQL محلی در بخش پایین توضیح داده شده است.
+از پوشه `backend`، وابستگی‌ها را با `npm ci` نصب کنید. برای فعال شدن API کاتالوگ و گفت‌وگو، ابتدا `DATABASE_URL` را تنظیم کنید، سپس `npm run migrate:up` و `npm run seed:catalogue` را اجرا کنید و در پایان با `npm start` سرور را بالا بیاورید. تاریخچه گفت‌وگو در PostgreSQL ذخیره می‌شود؛ مرورگر از cookie امن HttpOnly استفاده می‌کند و حذف گفت‌وگو فقط با تأیید کاربر انجام می‌شود. سپس [http://localhost:3001](http://localhost:3001) را باز کنید. راه‌اندازی PostgreSQL محلی در بخش پایین توضیح داده شده است. راهنمای provider-neutral پشتیبان‌گیری و بازیابی در [DATABASE_OPERATIONS.md](docs/engineering/DATABASE_OPERATIONS.md) قرار دارد.
 
 برای اجرای تست‌ها از همان پوشه، دستور `npm test` را اجرا کنید.
 
