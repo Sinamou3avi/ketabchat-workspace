@@ -12,7 +12,7 @@ const SESSION_COOKIE_OPTIONS = {
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
   path: '/api/chat',
-  maxAge: 10 * 365 * 24 * 60 * 60 * 1000
+  maxAge: 365 * 24 * 60 * 60 * 1000
 };
 
 function parseBearerToken(req) {
