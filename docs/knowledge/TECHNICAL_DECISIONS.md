@@ -42,9 +42,34 @@
 - Consequences: derive formatted prices and category lists from canonical data rather than persisting presentation strings or duplicate category arrays. Persist chat messages in insertion order and write each user/assistant exchange atomically.
 
 ## Pending
+
+## Accepted Sprint 2 business rules (2026-12-27)
+
+### Canonical currency
+- Decision: current catalogue prices are integer Toman amounts. No multi-currency or implicit Rial conversion.
+- Consequence: persist integer Toman, document the unit at API boundaries, and derive display strings.
+
+### Many-to-many authorship and categories
+- Decision: a book may have multiple authors and multiple categories. Model both with join tables.
+- Consequence: the current six fixture records seed one author/category relationship each, while the schema supports co-authorship and broader classification.
+
+### Guest chat security and lifecycle
+- Decision: guest chat is supported through a cryptographically random 256-bit opaque bearer token. Persist only its SHA-256 hash; never expose internal database UUIDs as authorization credentials.
+- Retention: keep sessions until explicit guest deletion or a future approved retention policy. No automatic expiry in this milestone. Session deletion cascades to messages. Export is deferred until authenticated identity and a reliable export workflow exist.
+- Consequence: implement token generation/hash lookup, avoid token logging, and scope chat read/delete operations to the token. Add rate limiting; revisit ownership when authentication is introduced.
+
+### Sprint 2 commerce boundary
+- Decision: inventory, stock reservation, carts, checkout, orders, and payments are out of scope.
+- Consequence: no speculative commerce tables or endpoints in the persistence milestone.
+
+### Provider-neutral PostgreSQL
+- Decision: use PostgreSQL with environment-based configuration in local development and CI; do not choose a production provider yet.
+- Consequence: production provider, region, budget, backup service, data residency, and RPO/RTO remain pending until deployment requirements are defined.
+
+## Pending
 - Production database provider, region, service tier, recovery objectives, and budget.
 - Authentication: choose only after defining user roles, identity verification, and session requirements.
-- Inventory reservation and order lifecycle rules.
+- Inventory reservation and order lifecycle rules (future scope).
 - Production deployment platform and CI/CD release strategy.
 - Secrets management and persistent storage strategy.
 
