@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: In progress (core schema migration merged; catalogue seed underway).** PR #9, PR #10, and PR #11 are merged with passing PR-head and post-merge CI.
+**Status: In progress (catalogue seed PR open; initial CI passed, documentation follow-up verification pending).** PR #9, PR #10, and PR #11 are merged with passing PR-head and post-merge CI.
 
 ## Objective
 Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
@@ -56,7 +56,7 @@ Select a durable persistence architecture based on observed data and operational
 
 - PR #10 merged on 2026-12-27: [PR #10](https://github.com/Sinamou3avi/ketabchat-workspace/pull/10), squash merge commit `d3523f256670f1fb3b7c42bba6f34657084e9663`. Latest PR-head Actions [run 52085118858](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085118858) and post-merge Actions [run 52085216214](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085216214) both passed. They verified PostgreSQL startup, clean `npm ci`, migration CLI availability, backend tests with live database connectivity, and Docker image build.
 - PR #11 merged on 2026-12-27: [PR #11](https://github.com/Sinamou3avi/ketabchat-workspace/pull/11), squash merge commit `e3c860252520b944796f9b797028736b306e32bc`. PR-head Actions [run 52085711124](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085711124) and post-merge Actions [run 52085825031](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085825031) both passed. The checks verified migration up/down/re-apply, backend tests, and Docker image build.
-- Current branch `feat/catalogue-seed` adds the six-book insert-only seed and idempotency/non-overwrite integration tests. PR #12 has not yet been opened.
+- PR #12 is open: [PR #12](https://github.com/Sinamou3avi/ketabchat-workspace/pull/12), branch `feat/catalogue-seed`. Initial code head `8ed3958f27c04d1ff722969afefb56779df3f605` passed Actions [run 52086218171](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52086218171), including migration tests, seed twice, exact row counts, operator-value preservation, backend tests, and Docker build. Documentation follow-ups require a fresh CI pass on the latest head.
 
 ## Remaining deferred decisions and risks
 - Production provider, region, budget, availability target, data residency, backup policy, RPO, and RTO remain undecided.
@@ -74,7 +74,7 @@ Select a durable persistence architecture based on observed data and operational
 - Operational backup and restore plan documented.
 
 ## Next task
-Complete and review `feat/catalogue-seed`, then open PR #12. Verify exact fixture preservation, seed idempotency, operator-value non-overwrite, migration tests, and Docker build on the latest PR head before merging. Do not select a production provider or add commerce tables.
+Verify the latest head and Actions for PR #12. Do not merge until seed idempotency, row counts, non-overwrite behaviour, migration tests, and Docker build all pass on the latest head. Then implement catalogue repositories/API compatibility in a separate PR.
 
 ## Hosting and operational cost snapshot (2026-12-25)
 
