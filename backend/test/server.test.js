@@ -1,5 +1,6 @@
 const { createHash } = require('node:crypto');
 const { spawn } = require('node:child_process');
+const { once } = require('node:events');
 const { after, before, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { closePool, getPool } = require('../db/pool');
@@ -9,16 +10,17 @@ const baseUrl = `http://127.0.0.1:${port}`;
 const hasDatabase = Boolean(process.env.DATABASE_URL);
 let server;
 
-before(async () => {
+async function startServer() {
   server = spawn(process.execPath, ['server.js'], {
     cwd: __dirname + '/..',
     env: { ...process.env, PORT: String(port) },
     stdio: ['ignore', 'pipe', 'pipe']
   });
 
+  const child = server;
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) {
+    if (child.exitCode !== null || child.signalCode !== null) {
       throw new Error('Backend process exited before becoming ready');
     }
     try {
@@ -28,10 +30,22 @@ before(async () => {
     await new Promise(resolve => setTimeout(resolve, 150));
   }
   throw new Error('Backend did not become ready within 10 seconds');
+}
+
+async function stopServer() {
+  const child = server;
+  if (!child || child.exitCode !== null || child.signalCode !== null) return;
+  const exited = once(child, 'exit');
+  child.kill('SIGTERM');
+  await exited;
+}
+
+before(async () => {
+  await startServer();
 });
 
 after(async () => {
-  if (server && server.exitCode === null) server.kill('SIGTERM');
+  await stopServer();
   await closePool();
 });
 
@@ -188,6 +202,14 @@ test('guest chat persists, isolates, hashes tokens, and deletes messages by sess
     assert.equal(firstHistory.status, 200);
     assert.match(firstHistory.headers.get('set-cookie') || '', /HttpOnly/i);
     assert.equal((await firstHistory.json()).data.length, 4);
+
+    await stopServer();
+    await startServer();
+    const historyAfterRestart = await fetch(`${baseUrl}/api/chat/history`, {
+      headers: { Cookie: firstCookieHeader }
+    });
+    assert.equal(historyAfterRestart.status, 200);
+    assert.equal((await historyAfterRestart.json()).data.length, 4);
 
     const secondSessionResponse = await fetch(`${baseUrl}/api/chat`, {
       method: 'POST',
