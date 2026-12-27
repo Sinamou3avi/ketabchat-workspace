@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: In progress (data discovery and schema proposal).** No database driver, migration framework, database service, or persistence implementation has been added.
+**Status: In progress (schema proposal merged; awaiting business-rule approval).** PR #7 is merged. No database driver, migration framework, database service, or persistence implementation has been added.
 
 ## Objective
 Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
@@ -43,7 +43,10 @@ Select a durable persistence architecture based on observed data and operational
 
 ## Verification
 - Discovery was performed against repository source and documentation on 2026-12-25.
-- This milestone changes documentation only. Application tests and Docker builds are not claimed as newly run by this design milestone; GitHub Actions on its PR is the required repository gate.
+- PR #7 merged on 2026-12-25: [PR #7](https://github.com/Sinamou3avi/ketabchat-workspace/pull/7), merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`.
+- PR-head GitHub Actions [run 51783265476](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783265476) passed on `f4cdbfd0615786a7ce651066b38a575436273517`; dependency installation, backend tests, and Docker image build all succeeded.
+- Post-merge `main` GitHub Actions [run 51783844637](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783844637) passed on merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`; backend tests and Docker image build succeeded.
+- PR #7 changed documentation/design only. No database driver, migrations, database service, or persistence code was introduced.
 
 ## Risks and open questions
 - Confirm commercial price unit (Toman vs Rial) and multi-currency needs.
@@ -61,7 +64,7 @@ Select a durable persistence architecture based on observed data and operational
 - Operational backup and restore plan documented.
 
 ## Next task
-Review `docs/engineering/DATABASE_SCHEMA.md` and resolve the six open questions in that document. Do not begin persistence implementation until the design is approved.
+Obtain explicit owner approval and answers to the six open questions in `docs/engineering/DATABASE_SCHEMA.md`. Do not begin persistence implementation or write migrations until the business rules and schema are approved.
 
 ## Hosting and operational cost snapshot (2026-12-25)
 
