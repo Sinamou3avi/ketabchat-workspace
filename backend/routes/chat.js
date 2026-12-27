@@ -6,7 +6,7 @@ const chatRepository = require('../repositories/chatRepository');
 const createChatRateLimiter = require('../middleware/chatRateLimit');
 
 const router = express.Router();
-router.use(createChatRateLimiter());
+
 
 function parseBearerToken(req) {
   const authorization = req.get('authorization');
@@ -57,7 +57,7 @@ function unauthorized(res) {
   return res.status(401).json({ success: false, message: 'نشست گفت‌وگو معتبر نیست' });
 }
 
-router.post('/', async (req, res, next) => {
+router.post('/', createChatRateLimiter(), async (req, res, next) => {
   const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
     ? req.body
     : {};
