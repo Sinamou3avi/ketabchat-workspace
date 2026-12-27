@@ -86,10 +86,12 @@ Original repository: https://github.com/Sinamou3avi/ketabchat-full (strictly rea
 Current sprint: Sprint 2, Persistence and Backend Core.
 PR #9 merged: https://github.com/Sinamou3avi/ketabchat-workspace/pull/9
 PR #9 merge commit: 859f8fd1600bbd4434f4fc9ce2af295f9cdccad2
-PR-head Actions run 52084011508 passed. Post-merge main Actions run 52084219147 passed; both completed dependency installation, backend tests, and Docker image build.
+PR-head Actions run 52084011508 and post-merge main Actions run 52084219147 passed.
 
-Current implementation branch: feat/postgres-foundation (created from the PR #9 merge commit).
-The branch now contains the PostgreSQL client/migration dependencies, environment-driven database config, bounded lazy pool, graceful pool shutdown, local PostgreSQL test service, CI PostgreSQL service, and initial configuration/connectivity tests. The implementation PR has not yet been opened. Verify the current branch head and all checks before proceeding.
+Current implementation PR: https://github.com/Sinamou3avi/ketabchat-workspace/pull/10
+Branch: feat/postgres-foundation (based on PR #9 merge commit).
+Initial implementation head 33d63295e5983b37f115c77219a3fd5c3b91f9d8 passed Actions run 52084878441. This run verified PostgreSQL service startup, npm ci, migration CLI availability, backend tests including a live PostgreSQL SELECT 1, and Docker image build.
+A documentation follow-up was added afterward. Latest known documentation commit before this handoff update: 28612f332af5d6640f28d883957c5c885815bcbb. Its Actions run 52085063494 was queued at the last check. Verify the current PR head and latest CI status directly before proceeding.
 
 First read:
 - docs/knowledge/AI_HANDOFF.md
@@ -107,9 +109,9 @@ Approved decisions:
 6. PostgreSQL remains provider-neutral; production provider, region, budget, RPO/RTO remain undecided.
 
 Next sequence:
-1. Inspect the latest PR #10 diff and verify package-lock consistency, Node 20 compatibility, database configuration, Compose, and workflow.
+1. Inspect the complete PR #10 diff and verify package-lock consistency, Node 20 compatibility, database configuration, Compose, and workflow.
 2. Verify GitHub Actions on the latest PR #10 head, including PostgreSQL connectivity and Docker image build. Fix any failures before merging.
-3. Do not merge PR #10 until every required check passes.
+3. Do not merge PR #10 until every required check passes on the latest head.
 4. After merge, add approved schema migrations and an idempotent six-book seed in separate reviewable work.
 5. Then implement catalogue repositories/API compatibility and durable guest chat with token hashing, session isolation/deletion, and atomic turn writes.
 6. Add integration tests for migration rollback, seed idempotency, catalogue filtering/detail, chat isolation, deletion cascade, transaction rollback, and DB failure handling.
@@ -121,8 +123,7 @@ Project rules:
 - Never claim unverified test, CI, merge, or deployment success.
 - Do not select a production provider or add commerce features without approved requirements.
 - Every project progress report must end with a current ready-to-copy continuation prompt.
-~~~
-## Handoff rules
+~~~## Handoff rules
 At every milestone and sprint end, update this file with completed tasks, exact commits/PRs, test and Actions results, changed paths, unresolved risks, and the next concrete task. Read this file and the current sprint document before continuing. Always include the ready-to-copy next-session prompt at the end of every user-facing project progress response.
 
 ## Hosting and cost research snapshot
