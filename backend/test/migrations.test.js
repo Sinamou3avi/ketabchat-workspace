@@ -98,6 +98,18 @@ test('core schema migration supports up, down, and re-apply', {
 
     runMigration('up');
     await assertSchemaExists(true);
+
+    const finalClient = await getPool().connect();
+    try {
+      await finalClient.query('BEGIN');
+      await seedCatalogue(finalClient);
+      await finalClient.query('COMMIT');
+    } catch (error) {
+      await finalClient.query('ROLLBACK').catch(() => {});
+      throw error;
+    } finally {
+      finalClient.release();
+    }
   } finally {
     await closePool();
   }

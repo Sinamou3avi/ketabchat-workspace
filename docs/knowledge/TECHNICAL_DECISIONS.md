@@ -58,6 +58,11 @@
 - Seed in one transaction using insert-only `ON CONFLICT DO NOTHING` operations. Do not update or delete existing catalogue values; add only missing records and relationships.
 - Preserve fixture book IDs as strings, map integer `price` to `price_amount` in Toman, and do not persist the display-only `priceFormatted` field.
 
+## Catalogue API compatibility (2026-12-27)
+- Move book and category reads behind PostgreSQL repository functions; keep existing response envelopes and legacy fields (`id`, `author`, `price`, `priceFormatted`, `category`, `pages`, `tags`).
+- Derive `priceFormatted` from integer Toman at the API boundary; never persist the formatted string. Keep `price` as a JSON number during this compatibility phase.
+- Expose plural `authors` and `categories` arrays in addition to the legacy first-item `author` and `category` fields. Filter by any linked category and search title, author names, and tags.
+
 ## Pending
 
 ## Accepted Sprint 2 business rules (2026-12-27)

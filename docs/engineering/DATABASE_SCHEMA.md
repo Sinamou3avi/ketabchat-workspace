@@ -1,11 +1,11 @@
 # Proposed Database Schema
 
-**Status: core schema implemented by PR #11.** The initial migration is `backend/migrations/1798362000000_create_core_schema.js`. Catalogue seed, repositories, and durable chat remain separate implementation milestones.
+**Status: core schema and six-book seed implemented by PRs #11 and #12.** The initial migration is `backend/migrations/1798362000000_create_core_schema.js`; the insert-only seed is `backend/scripts/seed-catalogue.js`. Database-backed catalogue repositories and API compatibility are in progress on PR #13; durable chat remains separate.
 
 ## Discovery findings
 
 - `backend/data/books.json` is the canonical six-book catalogue fixture. Each record has a string ID, title, one author, integer `price` in Toman, a preformatted `priceFormatted` string, one category, page count, publisher, language, description, two presentation colours, and a string-array of tags.
-- `GET /api/books` filters in memory by exact category and substring match across title, author, and tags. `GET /api/books/:id` looks up the string ID. `GET /api/categories` derives distinct categories from the same JSON file.
+- `GET /api/books` now reads PostgreSQL through a repository, filters by linked category and substring match across title, author, and tags. `GET /api/books/:id` looks up the preserved string ID. `GET /api/categories` derives distinct linked categories from PostgreSQL.
 - `POST /api/chat` accepts a non-empty message and optional caller-supplied session ID. It creates a UUID when absent, appends a user message and assistant reply with ISO timestamps, and returns the complete history.
 - `GET /api/chat/:sessionId` returns the process-local array or an empty array. Data disappears on restart and is not shared across instances. The frontend stores only the session ID in `localStorage`; it does not restore/render history on page load.
 - Login is a simulated alert. There is no authenticated user, cart persistence, checkout, order, or stock/inventory API. The “add to cart” button is currently presentation-only.
@@ -114,7 +114,7 @@ These decisions are approved by the project owner and supersede the earlier open
 
 ## Implementation status
 
-The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book idempotent seed, catalogue repositories, and durable guest chat remain separate reviewable PRs. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
+The six business/design decisions above are approved. The core PostgreSQL schema is implemented in PR #11 with reversible migration and CI coverage for up/down/re-apply. The six-book seed is implemented in PR #12 as a transactional, insert-only, idempotent command with deterministic UUIDv5 identifiers. Database-backed catalogue repositories and API compatibility are being implemented in PR #13. Durable guest chat remains a separate milestone. Production provider selection and all commerce schemas remain deferred. Preserve existing API compatibility unless an intentional contract change is documented.
 
 ## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
 

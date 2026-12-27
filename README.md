@@ -9,7 +9,7 @@
 
 ## اجرای محلی با Node.js
 
-از پوشه backend، وابستگی‌ها را با `npm ci` نصب و با `npm start` اجرا کنید. سپس [http://localhost:3001](http://localhost:3001) را باز کنید.
+از پوشه `backend`، وابستگی‌ها را با `npm ci` نصب کنید. برای فعال شدن API کاتالوگ، ابتدا `DATABASE_URL` را تنظیم کنید، سپس `npm run migrate:up` و `npm run seed:catalogue` را اجرا کنید و در پایان با `npm start` سرور را بالا بیاورید. سپس [http://localhost:3001](http://localhost:3001) را باز کنید. راه‌اندازی PostgreSQL محلی در بخش پایین توضیح داده شده است.
 
 برای اجرای تست‌ها از همان پوشه، دستور `npm test` را اجرا کنید.
 
@@ -37,7 +37,7 @@
 
 ### API بک‌اند
 - `GET /api/health` وضعیت سرویس
-- `GET /api/books` فهرست کتاب‌ها با فیلتر جست‌وجو و دسته
+- `GET /api/books` فهرست کتاب‌های PostgreSQL با فیلتر جست‌وجو و دسته
 - `GET /api/books/:id` جزئیات کتاب
 - `GET /api/categories` دسته‌بندی‌ها
 - `POST /api/chat` گفت‌وگو با دستیار نمونه
