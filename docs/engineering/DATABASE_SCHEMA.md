@@ -13,12 +13,13 @@
 
 ## Proposed entity relationships
 
-- One category has many books; each book has one category for compatibility with the current data.
-- One author has many books; each book has one author for compatibility with the current data. Revisit this if co-authored/edited works become a requirement.
+- Categories and books are many-to-many through `book_categories`. The current fixture has one category per book; the join model permits future classification without schema redesign.
+- Authors and books are many-to-many through `book_authors`. The current fixture has one author per book; co-authors and editors can be represented without changing the core book row.
 - Books and tags are many-to-many through `book_tags`.
 - One chat session has many ordered messages.
-- A chat session may later belong to a user. Until authentication exists, `user_id` is nullable and no user table is required for the initial persistence milestone.
-- Inventory is a separate one-to-one/one-to-many-by-location concern, not inferred from the current catalogue. Orders, order items, carts, and cart items are future entities, not part of the initial migration.
+- Guest chat is supported before account authentication. The browser receives a high-entropy opaque bearer token; only its SHA-256 hash is stored in the database. The internal session UUID is never used as the authorization secret.
+- A chat session may later belong to a user. Until authentication exists, `user_id` remains nullable and no users table is introduced in this milestone.
+- Inventory, carts, checkout, orders, and payments are out of Sprint 2. They require separate business rules and future design approval.
 
 ## Proposed PostgreSQL tables
 
@@ -36,8 +37,7 @@
 ### `books`
 - `id`: text primary key. Preserve existing string IDs (`1` through `6`) so existing API URLs remain valid; generate UUID strings for newly created records unless a business-facing identifier is later defined.
 - `title`: text, not null.
-- `author_id`: UUID, not null, references `authors(id)`.
-- `category_id`: UUID, not null, references `categories(id)`.
+- Authors and categories are linked through the join tables below; do not store a single `author_id` or `category_id` on `books`.
 - `price_amount`: bigint, not null, check >= 0. Unit is Toman for the migrated fixture data; do not silently interpret these values as Rial.
 - `publisher`, `language`, `description`: text, nullable only where source data is absent.
 - `page_count`: integer, check > 0 when present.
@@ -45,15 +45,19 @@
 - `created_at`, `updated_at`: timestamptz, not null.
 - Do not persist `priceFormatted`; derive localized formatting from `price_amount` and the explicit Toman unit at the API boundary.
 
-### `tags` and `book_tags`
+### `book_authors`, `book_categories`, `tags`, and `book_tags`
+- `book_authors`: `book_id` text references `books(id)` on delete cascade; `author_id` UUID references `authors(id)` on delete restrict; composite primary key (`book_id`, `author_id`). Add an index on (`author_id`, `book_id`).
+- `book_categories`: `book_id` text references `books(id)` on delete cascade; `category_id` UUID references `categories(id)` on delete restrict; composite primary key (`book_id`, `category_id`). Add an index on (`category_id`, `book_id`).
 - `tags`: UUID primary key, `name` text not null unique.
 - `book_tags`: `book_id` text references `books(id)` on delete cascade; `tag_id` UUID references `tags(id)` on delete restrict; composite primary key (`book_id`, `tag_id`).
 - Index `book_tags(tag_id, book_id)` for reverse tag lookup.
 
 ### `chat_sessions`
-- `id`: UUID primary key. Preserve UUID session IDs returned by the existing API.
+- `id`: UUID primary key, internal only.
+- `session_token_hash`: bytea not null unique. Hash a cryptographically random 256-bit opaque guest token with SHA-256 in the application; return the raw token once to the browser and never persist or log it. Do not expose the internal UUID as a bearer credential.
 - `user_id`: UUID nullable, reserved for the future authentication milestone. Add its foreign key when the users table and identity lifecycle are defined.
 - `created_at`, `updated_at`: timestamptz, not null.
+- Index the unique token hash for constant-time session lookup. Compare hashes using a constant-time comparison where comparison occurs in application code.
 - Optional `title` is deferred until the product defines session naming.
 
 ### `chat_messages`
@@ -97,16 +101,20 @@
 
 ## Open questions before implementation
 
-1. Confirm that Toman is the canonical commercial price unit and whether a future multi-currency requirement exists.
-2. Confirm whether each book has exactly one author and one category for the foreseeable product scope.
-3. Define retention/deletion expectations for chat sessions and messages, including user deletion/export requirements.
-4. Define whether guest sessions are intentionally supported and how session IDs are protected from enumeration or unauthorized access.
-5. Define inventory locations, stock source of truth, and order/payment lifecycle before adding commerce tables.
-6. Select a production provider and budget only after deployment region, expected traffic, uptime, backup, and recovery requirements are known.
+## Approved design decisions (2026-12-27)
 
-## Review gate
+These decisions are approved by the project owner and supersede the earlier open questions:
 
-No persistence implementation or migration should begin until the proposed schema and the open business rules above have been reviewed. This proposal is deliberately narrower than the eventual bookstore domain.
+1. **Currency:** integer Toman is the canonical price unit for the current product. Rial conversion and multi-currency are out of scope until a concrete requirement exists. Keep the unit explicit in API documentation and derive display formatting.
+2. **Authorship and classification:** books may have multiple authors and multiple categories. Use `book_authors` and `book_categories` many-to-many join tables. Existing fixture records remain one author/category each during seed.
+3. **Chat retention and deletion:** retain guest chat until the guest explicitly deletes the session or a future documented retention policy is adopted. The schema must support session deletion with cascading message deletion. Defer export until authenticated identity and a reliable data-export workflow exist. No arbitrary automatic expiry is introduced in this milestone.
+4. **Guest sessions and security:** guest chat is supported. Generate a cryptographically secure 256-bit opaque bearer token, return it to the client once, store only its SHA-256 hash, and never use a guessable/internal UUID as authorization. Treat possession of the token as access to that guest session; do not log it. Add rate limiting and a deletion operation scoped by token hash as part of chat persistence/API work. Session ownership must be reworked when authentication is introduced.
+5. **Commerce scope:** inventory, carts, checkout, orders, payments, and stock reservation are explicitly excluded from Sprint 2. Do not create speculative commerce tables.
+6. **Hosting:** keep PostgreSQL provider-neutral. Use environment-based connection configuration for local development and CI. Do not provision or select a production provider until region, traffic, budget, backup, data-residency, and RPO/RTO requirements are known.
+
+## Implementation gate
+
+The six business/design decisions above are approved. Sprint 2 may now begin PostgreSQL persistence implementation, while production provider selection and all commerce schemas remain deferred. Implement in small reviewable PRs and preserve existing API compatibility unless an intentional contract change is documented.
 
 ## Managed PostgreSQL hosting and cost snapshot (researched 2026-12-25)
 
