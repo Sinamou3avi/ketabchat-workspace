@@ -41,6 +41,11 @@
 - Decision: approve the proposed relational model in `docs/engineering/DATABASE_SCHEMA.md` as the design baseline only. Sprint 2 implementation must preserve current API behaviour and seed existing catalogue records. User, inventory, cart, and order tables remain future scope until their business rules are defined.
 - Consequences: derive formatted prices and category lists from canonical data rather than persisting presentation strings or duplicate category arrays. Persist chat messages in insertion order and write each user/assistant exchange atomically.
 
+## Accepted PostgreSQL foundation implementation (2026-12-27)
+- Runtime remains Node.js 20. Pin `node-pg-migrate` to the compatible 7.x line (7.9.1) rather than the newer 9.x line, whose Node.js engine requirement exceeds the current runtime.
+- Use `pg` 8.23.1 and a lazy, bounded pool with a default maximum of 10 and hard maximum of 20 connections. Configure idle/connection timeouts and optional TLS through environment variables.
+- Keep migrations as explicit release commands; never run them automatically during application startup.
+
 ## Pending
 
 ## Accepted Sprint 2 business rules (2026-12-27)
