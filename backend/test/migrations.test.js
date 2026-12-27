@@ -47,7 +47,10 @@ test('core schema migration supports up, down, and re-apply', {
     try {
       await client.query('BEGIN');
       const firstSeed = await seedCatalogue(client);
+      await client.query("UPDATE books SET title = 'Operator managed title' WHERE id = '1'");
       const secondSeed = await seedCatalogue(client);
+      const preservedBook = await client.query("SELECT title FROM books WHERE id = '1'");
+      assert.equal(preservedBook.rows[0].title, 'Operator managed title');
       await client.query('COMMIT');
 
       assert.deepEqual(firstSeed, {
