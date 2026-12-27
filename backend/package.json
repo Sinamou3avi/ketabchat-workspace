@@ -9,7 +9,8 @@
     "test": "node --test",
     "migrate": "node-pg-migrate",
     "migrate:up": "node-pg-migrate up -m migrations",
-    "migrate:down": "node-pg-migrate down -m migrations"
+    "migrate:down": "node-pg-migrate down -m migrations",
+    "seed:catalogue": "node scripts/seed-catalogue.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
