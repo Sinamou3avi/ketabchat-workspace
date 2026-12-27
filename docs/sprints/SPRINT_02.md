@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: In progress (schema, seed, and catalogue repositories merged; durable guest chat underway).** PRs #9 through #13 are merged with passing PR-head and post-merge CI.
+**Status: In progress (durable guest chat PR open; initial implementation CI passed, documentation follow-up verification pending).** PRs #9 through #13 are merged with passing PR-head and post-merge CI.
 
 ## Objective
 Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
@@ -58,7 +58,7 @@ Select a durable persistence architecture based on observed data and operational
 - PR #11 merged on 2026-12-27: [PR #11](https://github.com/Sinamou3avi/ketabchat-workspace/pull/11), squash merge commit `e3c860252520b944796f9b797028736b306e32bc`. PR-head Actions [run 52085711124](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085711124) and post-merge Actions [run 52085825031](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085825031) both passed. The checks verified migration up/down/re-apply, backend tests, and Docker image build.
 - PR #12 merged on 2026-12-27: [PR #12](https://github.com/Sinamou3avi/ketabchat-workspace/pull/12), squash merge commit `4be74353e5df18bfd82caa2e330d2b68e27cd14a`. Latest PR-head Actions [run 52086365298](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52086365298) and post-merge Actions [run 52086481097](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52086481097) both passed. The checks verified migration up/down/re-apply, seed twice, exact row counts, operator-value preservation, backend tests, and Docker build.
 - PR #13 merged on 2026-12-27: [PR #13](https://github.com/Sinamou3avi/ketabchat-workspace/pull/13), squash merge commit `076213a5e4d5bc3b1144cb53244f550e62a40432`. PR-head Actions [run 52087046731](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52087046731) and post-merge Actions [run 52087147058](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52087147058) both passed. The checks verified migration/seed setup, PostgreSQL-backed book/category routes, API compatibility, backend tests, and Docker build.
-- Current branch `feat/durable-guest-chat` adds database-backed guest chat sessions/messages, hashed bearer tokens, atomic turn writes, history/deletion endpoints, rate limiting, and frontend cookie integration. PR #14 has not yet been opened.
+- PR #14 is open: [PR #14](https://github.com/Sinamou3avi/ketabchat-workspace/pull/14), branch `feat/durable-guest-chat`. Initial implementation head `9814a18877b34151dfda4ed4e4e6758c8dfa4333` passed Actions [run 52088055889](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52088055889), including token hashing, session isolation/deletion, atomic rollback, rate-limit tests, backend tests, and Docker build. Documentation follow-ups require a fresh CI pass on the latest head.
 
 ## Remaining deferred decisions and risks
 - Production provider, region, budget, availability target, data residency, backup policy, RPO, and RTO remain undecided.
@@ -76,7 +76,7 @@ Select a durable persistence architecture based on observed data and operational
 - Operational backup and restore plan documented.
 
 ## Next task
-Complete and review `feat/durable-guest-chat`, then open PR #14. Verify 256-bit token generation, SHA-256-only storage, session isolation, atomic turn writes, explicit deletion, rate limiting, browser integration, migration/seed setup, and Docker build on the latest PR head before merging.
+Verify the latest head and Actions for PR #14. Do not merge until 256-bit token generation, SHA-256-only storage, session isolation, atomic turn writes, explicit deletion, rate limiting, browser integration, migration/seed setup, and Docker build all pass on the latest head.
 
 ## Hosting and operational cost snapshot (2026-12-25)
 
