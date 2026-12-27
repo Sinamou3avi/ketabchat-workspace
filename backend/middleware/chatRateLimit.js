@@ -35,6 +35,10 @@ function createChatRateLimiter({
       for (const [client, entry] of buckets) {
         if (currentTime - entry.startedAt >= windowMs) buckets.delete(client);
       }
+      if (buckets.size > maxBuckets) {
+        const oldest = [...buckets.entries()].sort((a, b) => a[1].startedAt - b[1].startedAt);
+        while (buckets.size > maxBuckets) buckets.delete(oldest.shift()[0]);
+      }
     }
 
     return next();
