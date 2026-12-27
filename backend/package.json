@@ -6,11 +6,16 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "migrate": "node-pg-migrate",
+    "migrate:up": "node-pg-migrate up -m migrations",
+    "migrate:down": "node-pg-migrate down -m migrations"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.0",
+    "node-pg-migrate": "^7.9.1",
+    "pg": "^8.23.1",
     "uuid": "^10.0.0"
   }
 }
