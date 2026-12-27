@@ -64,7 +64,7 @@ Working repository: https://github.com/Sinamou3avi/ketabchat-workspace
 Original repository: https://github.com/Sinamou3avi/ketabchat-full (strictly read-only; never modify it).
 
 Sprint 2, Persistence and Backend Core, is complete.
-Current main commit: 14e6b7461d14e2b91929f32efde8ebfceda8aa1c.
+Latest implementation merge commit: 14e6b7461d14e2b91929f32efde8ebfceda8aa1c. Sprint 2 documentation closeout merged in PR #16 as 0e3ab061046eec8cf89bb8dfc4c0bfeb1650a36f; PR-head Actions 52089303356 and post-merge Actions 52089421682 passed.
 
 Merged PRs:
 - PR #9: 859f8fd1600bbd4434f4fc9ce2af295f9cdccad2; CI 52084011508 and 52084219147 passed.
