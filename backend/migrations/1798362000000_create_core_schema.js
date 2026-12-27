@@ -1,7 +1,7 @@
 exports.up = (pgm) => {
   pgm.sql(`
     CREATE TABLE categories (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      id uuid PRIMARY KEY,
       name text NOT NULL UNIQUE,
       slug text NOT NULL UNIQUE,
       created_at timestamptz NOT NULL DEFAULT now(),
@@ -9,7 +9,7 @@ exports.up = (pgm) => {
     );
 
     CREATE TABLE authors (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      id uuid PRIMARY KEY,
       name text NOT NULL UNIQUE,
       created_at timestamptz NOT NULL DEFAULT now(),
       updated_at timestamptz NOT NULL DEFAULT now()
@@ -45,7 +45,7 @@ exports.up = (pgm) => {
     CREATE INDEX book_categories_category_book_idx ON book_categories (category_id, book_id);
 
     CREATE TABLE tags (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      id uuid PRIMARY KEY,
       name text NOT NULL UNIQUE,
       created_at timestamptz NOT NULL DEFAULT now()
     );
@@ -58,7 +58,7 @@ exports.up = (pgm) => {
     CREATE INDEX book_tags_tag_book_idx ON book_tags (tag_id, book_id);
 
     CREATE TABLE chat_sessions (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      id uuid PRIMARY KEY,
       session_token_hash bytea NOT NULL UNIQUE CHECK (octet_length(session_token_hash) = 32),
       user_id uuid,
       created_at timestamptz NOT NULL DEFAULT now(),
