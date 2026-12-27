@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
 | 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | Completed (PRs #2-#5 merged; CI verified) |
-| 2 | Persistence and backend core | Implementation merged through PR #14 with passing PR-head and post-merge CI; closeout validation PR #15 pending (process-restart test and provider-neutral backup/restore runbook) |
+| 2 | Persistence and backend core | PR #14 merged with passing PR-head and post-merge CI; PR #15 open for closeout (process-restart test and provider-neutral backup/restore runbook), initial CI passed on code head; latest-head CI pending |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
 | 5 | Frontend structure and API integration | Planned |

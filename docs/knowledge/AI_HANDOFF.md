@@ -3,7 +3,7 @@
 ## Current status
 
 - Sprint 1 (repository foundation, Docker/dev setup, and CI): completed.
-- Sprint 2 (Persistence and Backend Core): implementation PRs #9–#14 are merged. A Sprint 2 closeout branch exists as test/sprint-02-closeout; it adds an explicit backend-process-restart persistence test and a provider-neutral backup/restore runbook. PR #15 has not yet been opened.
+- Sprint 2 (Persistence and Backend Core): implementation PRs #9–#14 are merged. PR #15 is open on test/sprint-02-closeout. Initial head ff83966c0795a1571006f3a4228df418f05d00c2 passed Actions run 52088761543, including the process-restart test, all backend tests, and Docker image build. A documentation follow-up has since updated the branch and needs its own latest-head CI pass.
 - Working repository: https://github.com/Sinamou3avi/ketabchat-workspace
 - Original repository: https://github.com/Sinamou3avi/ketabchat-full (strictly read-only; never modify it).
 - Current main commit: 962956bf9fff024599bd4ca296f0ba637ee5bcf0.
@@ -50,7 +50,7 @@ Changes:
 - Add docs/engineering/DATABASE_OPERATIONS.md, a provider-neutral backup/restore baseline with encrypted off-provider logical exports, isolated restore validation, and quarterly restore drills.
 - Align schema, README, technical decisions, sprint, and handoff documentation with the merged implementation.
 
-PR #15 has not yet been opened. Verify the current branch head and complete diff before opening it.
+PR #15 is open: https://github.com/Sinamou3avi/ketabchat-workspace/pull/15. Initial head ff83966c0795a1571006f3a4228df418f05d00c2 passed Actions run 52088761543. Documentation follow-ups were added afterward; verify the live head and latest CI before merge.
 
 ## Remaining risks and deferred work
 
@@ -65,9 +65,8 @@ PR #15 has not yet been opened. Verify the current branch head and complete diff
 
 ## Next actions
 
-1. Inspect the live diff on test/sprint-02-closeout; verify the process restart test actually restarts the child server and reuses the same cookie/session.
-2. Open PR #15 and require latest-head CI to pass, including migrations, seed idempotency, catalogue API tests, chat isolation/deletion/rollback, process restart, rate limiting, backend tests, and Docker build.
-3. Merge only after all required checks pass.
+1. Verify the latest head and Actions for open PR #15. Require migrations, seed idempotency, catalogue API tests, chat isolation/deletion/rollback, process restart, rate limiting, backend tests, and Docker build to pass.
+2. Merge only after all required checks pass.
 4. Record PR #15 merge commit and post-merge CI; then mark Sprint 2 complete.
 5. Plan Sprint 3 around authentication and authorization, without implementing it until its identity/verification requirements are designed.
 

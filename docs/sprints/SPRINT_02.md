@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: Implementation merged through PR #14; closeout validation is in progress on branch test/sprint-02-closeout.** PR #15 will add an explicit backend-process-restart persistence test and the provider-neutral backup/restore runbook. Do not mark the sprint complete until PR #15 passes latest-head and post-merge CI.
+**Status: PR #15 is open for Sprint 2 closeout.** Initial head ff83966c0795a1571006f3a4228df418f05d00c2 passed Actions run 52088761543, including the process-restart test and Docker build. A documentation follow-up now requires latest-head CI verification before merge.
 
 ## Objective
 
@@ -36,6 +36,7 @@ Approve a durable relational data model, implement PostgreSQL configuration/migr
 - PR #12 merge commit 4be74353e5df18bfd82caa2e330d2b68e27cd14a; PR-head Actions 52086365298 and post-merge Actions 52086481097 passed.
 - PR #13 merge commit 076213a5e4d5bc3b1144cb53244f550e62a40432; PR-head Actions 52087046731 and post-merge Actions 52087147058 passed.
 - PR #14 merge commit 962956bf9fff024599bd4ca296f0ba637ee5bcf0; PR-head Actions 52088191081 and post-merge Actions 52088282762 passed. Coverage included token hashing, session isolation, explicit deletion/cascade, transaction rollback, rate-limit tests, backend tests, and Docker build.
+- PR #15 initial head ff83966c0795a1571006f3a4228df418f05d00c2 passed Actions [run 52088761543](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52088761543), including the backend process-restart/continued-session test, backend suite, and Docker build. Documentation follow-up requires another pass on the latest head.
 
 ## Sprint exit criteria
 
@@ -47,7 +48,7 @@ Approve a durable relational data model, implement PostgreSQL configuration/migr
 | Existing catalogue API response contracts preserved | Complete |
 | Chat turns persisted atomically and isolated by bearer token | Complete |
 | Migration/seed repeatability and transaction rollback tested | Complete |
-| Chat history verified across backend process restart | Pending PR #15 latest-head CI |
+| Chat history verified across backend process restart | Passed on initial PR #15 head; latest-head CI pending |
 | Provider-neutral backup/restore plan documented | Complete; provider-specific automation remains deferred |
 
 ## Deferred risks and follow-up work
@@ -62,4 +63,4 @@ Approve a durable relational data model, implement PostgreSQL configuration/migr
 
 ## Closeout task
 
-Review the live test/sprint-02-closeout branch, verify the process-restart test and operations runbook, open PR #15, and require all latest-head checks to pass before merging. After merge, record the exact commit and post-merge CI, then mark Sprint 2 complete.
+Verify the latest PR #15 head and Actions. Do not merge until process restart, continued-session retrieval, migration/seed, catalogue API, chat atomicity/isolation/deletion, rate limiting, backend tests, and Docker build pass. After merge, record the exact commit and post-merge CI in a documentation closeout PR, then mark Sprint 2 complete.
