@@ -34,6 +34,8 @@ Approve a durable relational data model, implement PostgreSQL configuration/migr
 - PR #14 merge 962956bf9fff024599bd4ca296f0ba637ee5bcf0; PR-head CI 52088191081 and post-merge CI 52088282762 passed.
 - PR #15 merge 14e6b7461d14e2b91929f32efde8ebfceda8aa1c; latest PR-head CI 52088893686 and post-merge CI 52089003103 passed. Coverage included migrations/seed, catalogue API, token hashing/isolation/deletion/rollback, process restart/continued session, rate limiting, backend tests, and Docker build.
 
+- PR #16 documentation closeout merge 0e3ab061046eec8cf89bb8dfc4c0bfeb1650a36f; PR-head Actions 52089303356 and post-merge Actions 52089421682 passed.
+
 ## Exit criteria
 
 | Criterion | Status |
