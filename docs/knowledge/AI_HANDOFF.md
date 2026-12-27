@@ -3,7 +3,7 @@
 ## Current status
 - Sprint 1 (foundation and CI): completed.
 - Current sprint: Sprint 2 (persistence and backend core), in progress.
-- Sprint 2 milestone: PostgreSQL schema and six business/design decisions approved; PR #9 and PR #10 are merged. PR #10 established the PostgreSQL foundation; post-merge CI passed. PR #11 merged with passing PR-head and post-merge CI. The core schema migration is on main. The idempotent six-book seed is in progress on `feat/catalogue-seed`.
+- Sprint 2 milestone: PostgreSQL schema and six business/design decisions approved; PR #9 and PR #10 are merged. PR #10 established the PostgreSQL foundation; post-merge CI passed. PR #11 merged with passing PR-head and post-merge CI. The core schema migration is on main. PR #12 is merged with passing PR-head and post-merge CI. The database-backed catalogue repository and API compatibility work is now in progress on `feat/catalogue-repositories`.
 - Working repository: `Sinamou3avi/ketabchat-workspace`.
 - Original source: `Sinamou3avi/ketabchat-full` (strictly read-only; never modify).
 - Sprint 0 PR #1: merged.
@@ -17,6 +17,7 @@
 - PR #9: merged on 2026-12-27. [PR #9](https://github.com/Sinamou3avi/ketabchat-workspace/pull/9), squash merge commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`. PR-head Actions run [52084011508](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084011508) passed (dependency installation, backend tests, Docker image build). Post-merge `main` Actions run [52084219147](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084219147) also passed on the merge commit, including backend tests and Docker image build. PR #9 records the six approved decisions and updates schema/design documentation.
 - PR #10: merged on 2026-12-27. [PR #10](https://github.com/Sinamou3avi/ketabchat-workspace/pull/10), squash merge commit `d3523f256670f1fb3b7c42bba6f34657084e9663`. Latest PR-head Actions [run 52085118858](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085118858) passed on `246ddf069f162db70151c62062893b48b0760b1b`; post-merge `main` Actions [run 52085216214](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085216214) passed on the merge commit. Both verified PostgreSQL service startup, `npm ci`, migration CLI availability, backend tests including live PostgreSQL connectivity, and Docker image build. PR #10 adds the PostgreSQL driver/configuration, bounded pool, local test service, and migration tooling; it does not add schema or seed data.
 - PR #11: merged on 2026-12-27. [PR #11](https://github.com/Sinamou3avi/ketabchat-workspace/pull/11), squash merge commit `e3c860252520b944796f9b797028736b306e32bc`. PR-head Actions [run 52085711124](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085711124) passed on `1c1c9f6ac2d39e19c298703f3b184b5c9ed5e096`; post-merge `main` Actions [run 52085825031](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085825031) passed on the merge commit. Both verified clean installation, migration CLI, PostgreSQL migration up/down/re-apply, backend tests, and Docker image build. PR #11 creates the approved core schema only; it does not seed catalogue data.
+- PR #12: merged on 2026-12-27. [PR #12](https://github.com/Sinamou3avi/ketabchat-workspace/pull/12), squash merge commit `4be74353e5df18bfd82caa2e330d2b68e27cd14a`. Latest PR-head Actions [run 52086365298](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52086365298) passed on `722a8f2b8d769d186ea2213bd5f9cc4350891eb7`; post-merge `main` Actions [run 52086481097](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52086481097) passed on the merge commit. Both verified migration up/down/re-apply, seed twice, exact row counts, operator-value preservation, backend tests, and Docker image build. PR #12 adds the explicit transactional six-book insert-only seed.
 - PR #12: open. [PR #12](https://github.com/Sinamou3avi/ketabchat-workspace/pull/12), branch `feat/catalogue-seed`. Initial code head `8ed3958f27c04d1ff722969afefb56779df3f605` passed Actions [run 52086218171](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52086218171), including migration up/down/re-apply, six-book seed twice, exact row counts, operator-value preservation, backend tests, and Docker image build. Follow-up documentation commits were added to this PR and need a fresh CI pass on the latest head before merge.
 - PR #11: open. [PR #11](https://github.com/Sinamou3avi/ketabchat-workspace/pull/11), branch `feat/postgres-schema-migrations`. Initial Actions run [52085571658](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52085571658) failed at the migration integration test because node-pg-migrate attempted to load `backend/migrations/README.md` as a migration module. The SQL migration was not reached. The fix moves migration documentation to `docs/engineering/DATABASE_MIGRATIONS.md`; latest-head CI must verify the fix before merge.
 - PR #10: open. [PR #10](https://github.com/Sinamou3avi/ketabchat-workspace/pull/10), branch `feat/postgres-foundation`. Initial implementation head `33d63295e5983b37f115c77219a3fd5c3b91f9d8` passed Actions run [52084878441](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084878441): PostgreSQL service startup, `npm ci`, migration CLI verification, backend tests including live `SELECT 1`, and Docker image build all succeeded. Follow-up documentation commits were added to this PR and must pass CI on the latest head before merge.
@@ -92,12 +93,11 @@ Merged milestones:
 - PR #9 merge commit: 859f8fd1600bbd4434f4fc9ce2af295f9cdccad2. PR-head CI 52084011508 and post-merge CI 52084219147 passed.
 - PR #10 merge commit: d3523f256670f1fb3b7c42bba6f34657084e9663. PR-head CI 52085118858 and post-merge CI 52085216214 passed.
 - PR #11 merge commit: e3c860252520b944796f9b797028736b306e32bc. PR-head CI 52085711124 and post-merge CI 52085825031 passed.
+- PR #12 merge commit: 4be74353e5df18bfd82caa2e330d2b68e27cd14a. PR-head CI 52086365298 and post-merge CI 52086481097 passed. These checks verified migration up/down/re-apply, seed twice, exact row counts, operator-value preservation, backend tests, and Docker build.
 
-Current implementation PR: https://github.com/Sinamou3avi/ketabchat-workspace/pull/12
-Branch: feat/catalogue-seed
-Base: e3c860252520b944796f9b797028736b306e32bc
-Initial code head 8ed3958f27c04d1ff722969afefb56779df3f605 passed Actions run 52086218171. It verified migration up/down/re-apply, six-book seed twice, exact row counts, preservation of an operator-edited book title, existing backend tests, and Docker image build.
-Documentation follow-ups were added after that passing code head. Verify the live PR head and latest CI run before merge.
+Current implementation branch: feat/catalogue-repositories
+Base commit: 4be74353e5df18bfd82caa2e330d2b68e27cd14a
+The branch contains PostgreSQL-backed book/category repository reads, parameterized category/search filtering, legacy response compatibility (author, category, price, priceFormatted, pages), plus plural authors and categories arrays. Test execution is serialized so migrations and seed run before database-backed API tests. PR #13 has not yet been opened. Inspect the live branch head before proceeding.
 
 First read:
 - docs/knowledge/AI_HANDOFF.md
@@ -116,12 +116,11 @@ Approved decisions:
 6. PostgreSQL remains provider-neutral; production provider, region, budget, RPO/RTO remain undecided.
 
 Next sequence:
-1. Inspect the complete PR #12 diff and verify exact fixture values, string IDs, integer Toman, deterministic UUIDs, many-to-many links, insert-only behaviour, and operator-value preservation.
-2. Verify GitHub Actions on the latest PR #12 head, including seed idempotency, migration tests, backend tests, and Docker image build.
-3. Do not merge PR #12 until every required check passes on the latest head.
-4. After merge, implement catalogue repository reads and API compatibility in a separate PR.
-5. Implement durable guest chat separately with 256-bit bearer token generation, SHA-256 hash storage, session isolation/deletion, and atomic turn writes.
-6. Update AI_HANDOFF.md, SPRINT_02.md, ROADMAP.md, DATABASE_SCHEMA.md, and technical decisions with exact commits and CI evidence.
+1. Review the repository SQL and API mapping against DATABASE_SCHEMA.md and existing frontend usage. Confirm integer Toman, string IDs, author/category compatibility, many-to-many behaviour, and parameterized queries.
+2. Verify PR #13 CI on the latest head. Ensure migrations/seed run before DB-backed API tests, local tests without DATABASE_URL skip only DB-dependent cases, and Docker build passes.
+3. Do not merge PR #13 until every required check passes on the latest head.
+4. Implement durable guest chat separately with 256-bit bearer token generation, SHA-256 hash storage, session isolation/deletion, and atomic turn writes.
+5. Update AI_HANDOFF.md, SPRINT_02.md, ROADMAP.md, DATABASE_SCHEMA.md, and technical decisions with exact commits and CI evidence.
 
 Project rules:
 - Never modify ketabchat-full.
