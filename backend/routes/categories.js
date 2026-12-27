@@ -1,11 +1,15 @@
 const express = require('express');
-const books = require('../data/books.json');
+const booksRepository = require('../repositories/booksRepository');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const categories = [...new Set(books.map(book => book.category))];
-  res.json({ success: true, data: ['همه', ...categories] });
+router.get('/', async (req, res, next) => {
+  try {
+    const categories = await booksRepository.listCategories();
+    return res.json({ success: true, data: ['همه', ...categories] });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 module.exports = router;

@@ -1,9 +1,9 @@
 const express = require('express');
-const books = require('../data/books.json');
+const booksRepository = require('../repositories/booksRepository');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res, next) => {
   const { category, q } = req.query;
 
   if ((category !== undefined && typeof category !== 'string') ||
@@ -14,31 +14,24 @@ router.get('/', (req, res) => {
     });
   }
 
-  let result = [...books];
-
-  if (category && category !== 'همه') {
-    result = result.filter(book => book.category === category);
+  try {
+    const data = await booksRepository.listBooks({ category, q });
+    return res.json({ success: true, count: data.length, data });
+  } catch (error) {
+    return next(error);
   }
-
-  if (q) {
-    const query = q.toLowerCase();
-    result = result.filter(
-      book =>
-        book.title.toLowerCase().includes(query) ||
-        book.author.toLowerCase().includes(query) ||
-        book.tags.some(tag => tag.toLowerCase().includes(query))
-    );
-  }
-
-  res.json({ success: true, count: result.length, data: result });
 });
 
-router.get('/:id', (req, res) => {
-  const book = books.find(item => item.id === req.params.id);
-  if (!book) {
-    return res.status(404).json({ success: false, message: 'کتاب پیدا نشد' });
+router.get('/:id', async (req, res, next) => {
+  try {
+    const book = await booksRepository.findBookById(req.params.id);
+    if (!book) {
+      return res.status(404).json({ success: false, message: 'کتاب پیدا نشد' });
+    }
+    return res.json({ success: true, data: book });
+  } catch (error) {
+    return next(error);
   }
-  res.json({ success: true, data: book });
 });
 
 module.exports = router;
