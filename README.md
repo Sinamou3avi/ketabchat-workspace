@@ -41,7 +41,8 @@
 - `GET /api/books/:id` جزئیات کتاب
 - `GET /api/categories` دسته‌بندی‌ها
 - `POST /api/chat` گفت‌وگو با دستیار نمونه
-- `GET /api/chat/:sessionId` تاریخچه نشست
+- `GET /api/chat/history` تاریخچه نشست با cookie یا Bearer token
+- `DELETE /api/chat/session` حذف صریح نشست و پیام‌های آن
 
 ## تکنولوژی‌ها
 - Frontend: HTML5, CSS3, Vanilla JavaScript

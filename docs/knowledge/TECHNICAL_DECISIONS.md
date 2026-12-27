@@ -69,8 +69,6 @@
 - Documented an operational baseline in docs/engineering/DATABASE_OPERATIONS.md: managed backups/PITR when a provider is selected, encrypted off-provider logical exports, isolated restore validation, and quarterly restore drills.
 - Provider, region, backup retention, encryption-key service, budget, RPO, and RTO remain undecided. No backup automation or production SLA is claimed.
 
-## Pending
-
 ## Accepted Sprint 2 business rules (2026-12-27)
 
 ### Canonical currency
