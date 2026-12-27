@@ -1,6 +1,6 @@
 # Sprint 02: Persistence and Backend Core
 
-**Status: In progress (schema and business rules approved; PostgreSQL foundation implementation underway).** PR #9 is merged; the first implementation branch `feat/postgres-foundation` is based on merge commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`.
+**Status: In progress (PostgreSQL foundation PR open; CI verification underway).** PR #9 is merged; PR #10 is open on `feat/postgres-foundation`.
 
 ## Objective
 Select a durable persistence architecture based on observed data and operational constraints, approve a schema, then implement the smallest persistence layer that preserves existing API contracts.
@@ -54,6 +54,8 @@ Select a durable persistence architecture based on observed data and operational
 - PR #7 changed documentation/design only.
 - PR #9 merged on 2026-12-27: [PR #9](https://github.com/Sinamou3avi/ketabchat-workspace/pull/9), squash merge commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`. PR-head Actions [run 52084011508](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084011508) passed; post-merge `main` Actions [run 52084219147](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084219147) passed. Both completed dependency installation, backend tests, and Docker image build. PR #9 was documentation/schema approval only; persistence code starts in the following branch.
 
+- PR #10 is open: [PR #10](https://github.com/Sinamou3avi/ketabchat-workspace/pull/10), branch `feat/postgres-foundation`. Initial head `33d63295e5983b37f115c77219a3fd5c3b91f9d8` passed Actions [run 52084878441](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084878441), including PostgreSQL startup, clean `npm ci`, migration CLI, backend tests with database connectivity, and Docker image build. Subsequent documentation updates require a fresh CI pass on the latest head.
+
 ## Remaining deferred decisions and risks
 - Production provider, region, budget, availability target, data residency, backup policy, RPO, and RTO remain undecided.
 - Authentication and user ownership are deferred to the authentication sprint; guest bearer tokens are the interim ownership mechanism.
@@ -70,7 +72,7 @@ Select a durable persistence architecture based on observed data and operational
 - Operational backup and restore plan documented.
 
 ## Next task
-Complete the current `feat/postgres-foundation` branch: verify PostgreSQL configuration and bounded pool, local PostgreSQL test service/workflow, and `node-pg-migrate` tooling. Ensure configuration and connectivity tests pass in CI. The branch starts from `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`. Do not select a production provider or add commerce tables.
+Verify the latest head and Actions for PR #10. Do not merge until all checks pass on the latest head. After merge, start the schema migration and idempotent seed milestone in a separate PR. Do not select a production provider or add commerce tables.
 
 ## Hosting and operational cost snapshot (2026-12-25)
 

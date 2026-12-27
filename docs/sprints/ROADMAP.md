@@ -4,7 +4,7 @@
 |---|---|---|
 | 0 | Repository migration, audit, documentation baseline | Completed (PR #1 merged) |
 | 1 | Repository hygiene, app structure, environment, Docker/dev setup, CI | Completed (PRs #2-#5 merged; CI verified) |
-| 2 | Persistence and backend core | In progress (PR #9 merged; PR-head and post-merge CI passed; PostgreSQL foundation implementation underway on `feat/postgres-foundation`) |
+| 2 | Persistence and backend core | In progress (PR #9 merged with CI passed; PR #10 open for PostgreSQL foundation on `feat/postgres-foundation`; latest-head CI pending) |
 | 3 | Authentication and authorization | Planned |
 | 4 | Catalogue, search, categories, inventory | Planned |
 | 5 | Frontend structure and API integration | Planned |

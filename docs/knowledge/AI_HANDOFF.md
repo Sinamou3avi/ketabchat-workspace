@@ -3,7 +3,7 @@
 ## Current status
 - Sprint 1 (foundation and CI): completed.
 - Current sprint: Sprint 2 (persistence and backend core), in progress.
-- Sprint 2 milestone: PostgreSQL schema and six business/design decisions approved; PR #9 merged. First PostgreSQL foundation implementation is in progress on `feat/postgres-foundation`, based on main commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`.
+- Sprint 2 milestone: PostgreSQL schema and six business/design decisions approved; PR #9 merged. PR #10 is open for the PostgreSQL foundation on `feat/postgres-foundation`. Initial implementation head `33d63295e5983b37f115c77219a3fd5c3b91f9d8` passed Actions run `52084878441`; a documentation follow-up has since updated the branch and requires its own CI verification.
 - Working repository: `Sinamou3avi/ketabchat-workspace`.
 - Original source: `Sinamou3avi/ketabchat-full` (strictly read-only; never modify).
 - Sprint 0 PR #1: merged.
@@ -15,6 +15,7 @@
 - PR #7: merged on 2026-12-25. [PR #7](https://github.com/Sinamou3avi/ketabchat-workspace/pull/7), merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`. PR-head CI [run 51783265476](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783265476) passed on head `f4cdbfd0615786a7ce651066b38a575436273517`; Backend tests, dependency installation, test suite, and Docker image build all succeeded. Post-merge `main` CI [run 51783844637](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51783844637) also passed on merge commit `b4dc3606c5709e1bfbc5a2ee51100daeeb47c538`, including the test and Docker build steps. PR #7 was documentation/design only; no persistence implementation was introduced.
 - PR #8: merged on 2026-12-27. [PR #8](https://github.com/Sinamou3avi/ketabchat-workspace/pull/8), squash merge commit `29720a308a34eb3177d16cf638122b8e4ffc3be7`. Actions run [51784041432](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/51784041432) passed; Backend tests job completed successfully, including dependency installation, test execution, and Docker image build. PR #8 was documentation-only.
 - PR #9: merged on 2026-12-27. [PR #9](https://github.com/Sinamou3avi/ketabchat-workspace/pull/9), squash merge commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`. PR-head Actions run [52084011508](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084011508) passed (dependency installation, backend tests, Docker image build). Post-merge `main` Actions run [52084219147](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084219147) also passed on the merge commit, including backend tests and Docker image build. PR #9 records the six approved decisions and updates schema/design documentation.
+- PR #10: open. [PR #10](https://github.com/Sinamou3avi/ketabchat-workspace/pull/10), branch `feat/postgres-foundation`. Initial implementation head `33d63295e5983b37f115c77219a3fd5c3b91f9d8` passed Actions run [52084878441](https://github.com/Sinamou3avi/ketabchat-workspace/actions/runs/52084878441): PostgreSQL service startup, `npm ci`, migration CLI verification, backend tests including live `SELECT 1`, and Docker image build all succeeded. Follow-up documentation commits were added to this PR and must pass CI on the latest head before merge.
 - The original `ketabchat-full` repository has not been modified.
 
 ## Verified architecture and data model
@@ -59,7 +60,7 @@
 
 ## Next actions
 
-1. Complete and review the first implementation branch `feat/postgres-foundation`: add `pg` configuration and bounded pool, local PostgreSQL test workflow, and `node-pg-migrate` tooling setup. The branch is based on PR #9 merge commit `859f8fd1600bbd4434f4fc9ce2af295f9cdccad2`.
+1. Verify the latest head and Actions for open PR #10. Do not merge until the latest head passes dependency installation, PostgreSQL connectivity tests, migration CLI verification, and Docker image build.
 2. Implement migrations for authors/categories/books and join tables, tags, chat sessions/messages; preserve current string book IDs and API compatibility.
 3. Add idempotent seed for the six existing catalogue records; no fabricated ISBN/SKU/media/inventory fields.
 4. Implement catalogue repository reads and durable chat with secure guest tokens, session-scoped retrieval/deletion, and atomic user/assistant turn writes.
@@ -106,9 +107,9 @@ Approved decisions:
 6. PostgreSQL remains provider-neutral; production provider, region, budget, RPO/RTO remain undecided.
 
 Next sequence:
-1. Inspect the complete feat/postgres-foundation diff and verify package-lock consistency, Node 20 compatibility, database configuration, Compose, and workflow.
-2. Verify PR-head GitHub Actions, including PostgreSQL connectivity and Docker image build. Fix any failures before opening/merging.
-3. Open a focused PR for the PostgreSQL foundation. Do not merge until all required checks pass.
+1. Inspect the latest PR #10 diff and verify package-lock consistency, Node 20 compatibility, database configuration, Compose, and workflow.
+2. Verify GitHub Actions on the latest PR #10 head, including PostgreSQL connectivity and Docker image build. Fix any failures before merging.
+3. Do not merge PR #10 until every required check passes.
 4. After merge, add approved schema migrations and an idempotent six-book seed in separate reviewable work.
 5. Then implement catalogue repositories/API compatibility and durable guest chat with token hashing, session isolation/deletion, and atomic turn writes.
 6. Add integration tests for migration rollback, seed idempotency, catalogue filtering/detail, chat isolation, deletion cascade, transaction rollback, and DB failure handling.
